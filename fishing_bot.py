@@ -32,6 +32,7 @@ MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
 BOBBER_RADIUS = 70    # px do alvo onde a nossa boia cai ao lançar
 BOBBER_GONE_AFTER = 5 # s sem ver a nossa boia (nem o balão de pescando) = pesca terminou
+MIN_CAST_TIME = 1.0   # s mínimos do 1º clique até a nossa boia cair (andar + lançar)
 BOBBER_TRACK_R = 30   # px que a boia anda entre leituras (cai em arco e assenta mais adiante)
 AVATAR_MASK_R = 80        # px em volta do boneco sem procurar peixe: a sombra dele na beira do píer,
                           # a linha e o peixe pendurado na vara parecem sombra de peixe
@@ -364,13 +365,16 @@ while True:
             last_close = time.time()
             continue
 
-    # janela "Participe de um jogo grátis" (abre se um clique cai no ícone de jogos): fecha no X
+    # janelas que abrem quando um clique cai no ícone de jogos ou no bot da loja do derby: fecha no X
     if not in_minigame and time.time() - last_close > 2:
-        games = find_ui(frame, "jogos")
-        if games:
-            print("Fechando a janela de jogos")
-            game.click(games[0] + 271, games[1] + 4)
-            last_close = time.time()
+        for name, dx, dy in (("jogos", 271, 4), ("derby_store", 155, 2)):
+            win = find_ui(frame, name)
+            if win:
+                print(f"Fechando a janela {name}")
+                game.click(win[0] + dx, win[1] + dy)
+                last_close = time.time()
+                break
+        if win:
             continue
 
     # "Conexão perdida" (hotel fora do ar, ex.: manutenção): "Entrar de novo" a cada RETRY_LOST s, sem pescar
@@ -617,6 +621,11 @@ while True:
             fishes = [f for f in fishes if dist(f, avatar_pos) > AVATAR_MASK_R]
 
         if fishes:
+            # respingo/linha de outro jogador mexe a água igual a peixe: ignora o que está em cima de uma boia
+            others = find_bobbers(frame)
+            fishes = [f for f in fishes if all(dist(f, b) > BOBBER_TRACK_R for b in others)]
+
+        if fishes:
 
             # o boneco costuma estar perto do último alvo: escolhe o peixe mais próximo dele
             target_pos = nearest(fishes, target_pos) if target_pos else fishes[0]
@@ -652,6 +661,9 @@ while True:
             target_pos = nearest(fishes, target_pos)
             last_seen = now
 
+        # a nossa boia só cai depois de andar e lançar: uma que surge logo após o 1º clique é de outro jogador
+        if now - move_time <= MIN_CAST_TIME:
+            old_bobbers = old_bobbers + find_bobbers(frame)
         mine = [b for b in find_bobbers(frame)
                 if dist(b, target_pos) < BOBBER_RADIUS and all(dist(b, o) > 6 for o in old_bobbers)]
 
