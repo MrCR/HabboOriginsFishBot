@@ -205,11 +205,21 @@ def find_catch_bubbles(frame):
     return out
 
 
-def catch_name(text):
-    """Nome do peixe em "Você pegou um Tuna! (+305 EXP)", ou None."""
+def catch_raw_name(text):
+    """Trecho do nome (pode ter '?'): "Você pegou um Tuna! ..." ou, no peixe dourado, "GOLDEN Mahi Mahi! ..."."""
     import re
-    m = re.search(r"pegou um (.+?)!", text)
-    return m.group(1) if m and "?" not in m.group(1) else None
+    m = re.search(r"(?:pegou um|GOLDEN) (.+?)!", text)
+    return m.group(1) if m else None
+
+
+def catch_name(text):
+    """Nome do peixe sem letras desconhecidas, ou None."""
+    raw = catch_raw_name(text)
+    return raw if raw and "?" not in raw else None
+
+
+def is_golden(text):
+    return text.startswith("GOLDEN")
 
 
 if __name__ == "__main__":
