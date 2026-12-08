@@ -31,10 +31,11 @@ def run(name, args, **kw):
         # a saída do bot também vai para bot.log, que o controle remoto (celular) mostra
         botlog = open(os.path.join(HERE, "bot.log"), "a") if name == "bot" else None
         for line in p.stdout:
-            logs.put(f"[{name}] {line}")
-            if botlog:
+            if botlog:  # o console mostra o bot.log (follow_bot_log), assim aparece também o bot aberto pelo remoto
                 botlog.write(time.strftime("%H:%M:%S ") + line)
                 botlog.flush()
+            else:
+                logs.put(f"[{name}] {line}")
         logs.put(f"[{name}] encerrado (código {p.wait()})\n")
     threading.Thread(target=pump, daemon=True).start()
     return p
@@ -44,11 +45,31 @@ def stop(name):
     p = procs.pop(name, None)
     if p and p.poll() is None:
         p.terminate()
+    if name == "bot":
+        subprocess.run(["pkill", "-f", "fishing_bot.py"])  # também o que o controle remoto abriu
 
 
 def running(name):
+    if name == "bot":
+        return subprocess.run(["pgrep", "-f", "fishing_bot.py"], capture_output=True).returncode == 0
     p = procs.get(name)
     return p is not None and p.poll() is None
+
+
+def follow_bot_log():
+    path = os.path.join(HERE, "bot.log")
+    open(path, "a").close()
+    with open(path, errors="replace") as f:
+        f.seek(0, os.SEEK_END)
+        while True:
+            line = f.readline()
+            if line:
+                logs.put(f"[bot] {line}")
+            else:
+                time.sleep(0.3)
+
+
+threading.Thread(target=follow_bot_log, daemon=True).start()
 
 
 root = tk.Tk()
@@ -58,8 +79,8 @@ frm = ttk.Frame(root, padding=8)
 frm.pack(fill="both", expand=True)
 
 # --- bot ---
-debug_var = tk.BooleanVar(value=True)
-auto_room_var = tk.BooleanVar(value=False)
+debug_var = tk.BooleanVar(value=False)
+auto_room_var = tk.BooleanVar(value=True)
 bot_btn = ttk.Button(frm, text="▶ Iniciar bot")
 
 

@@ -124,7 +124,7 @@ pre{font-size:13px;white-space:pre-wrap;padding:6px;margin:0;height:55vh;overflo
 <div class="bar">
 <button class="g" id="view" onclick="toggleView()">Mostrar jogo</button>
 <button onclick="post('bot_start',{auto:document.getElementById('auto').checked})">▶ Bot</button>
-<label><input type="checkbox" id="auto"> trocar de quarto</label>
+<label><input type="checkbox" id="auto" checked> trocar de quarto</label>
 <button class="r" onclick="post('bot_stop')">■ Bot</button>
 <button class="g" onclick="post('game_open')">Abrir jogo</button>
 <button class="r" onclick="confirm('Fechar o jogo?')&&post('game_close')">Fechar jogo</button>
