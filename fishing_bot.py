@@ -8,7 +8,9 @@ from window_utils import WINDOW_TITLE, GameWindow
 from rooms import detect_room, load_areas, load_spots
 from navigator import SITE_ROOMS, navigate, find as find_ui
 from fish_map import best_room, CAUGHT_FILE, caught
-from chat_ocr import find_catch_bubbles, read as read_bubble, catch_name
+from chat_ocr import find_catch_bubbles, read as read_bubble, catch_name, resolve_name, learn_known
+from fish_map import load_fish
+FISH_NAMES = [f["name"] for f in load_fish()]
 from minigame import find_minigame, key_for
 from kraken import event_active, weak_spot, pull_action
 from holes import find_holes, best_kinds, stand_point
@@ -267,6 +269,13 @@ while True:
             continue
         recent_bubbles[text] = time.time()
         name = catch_name(text)
+        if not name and "pegou um " in text and "!" in text:
+            # letra desconhecida: se só um peixe da base encaixa, usa ele e aprende as letras que faltavam
+            raw = text.split("pegou um ", 1)[1].split("!", 1)[0]
+            name = resolve_name(raw, FISH_NAMES)
+            if name:
+                learned = learn_known(band, text.replace(raw + "!", name + "!", 1))
+                print(f"Nome deduzido pela base de peixes: {raw} -> {name} ({learned} letras aprendidas)")
         if name:
             last_catch = time.time()
             new = name.lower() not in caught()

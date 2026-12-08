@@ -160,6 +160,30 @@ def read(img, font=None):
     return "".join((" " if space else "") + _match(font, bm, top - base) for bm, space, top in gs)
 
 
+def resolve_name(name, known):
+    """'?ellow Perish' -> 'Yellow Perish' se só um nome conhecido encaixa nas letras lidas, senão None."""
+    fits = [k for k in known if len(k) == len(name) and all(a == "?" or a == b for a, b in zip(name, k))]
+    return fits[0] if len(fits) == 1 else None
+
+
+def learn_known(img, text):
+    """Ensina só as letras que não são '?' (ex: nome resolvido, mas dígito do XP ainda desconhecido)."""
+    gs = glyphs(img)
+    chars = [c for c in text if c != " "]
+    if len(gs) != len(chars):
+        return 0
+    font = load_font()
+    new = 0
+    for (bm, _, top), ch in zip(gs, chars):
+        k = _key(bm, top)
+        if ch != "?" and k not in font:
+            font[k] = ch
+            new += 1
+    with open(FONT_FILE, "w") as f:
+        json.dump(font, f, ensure_ascii=False)
+    return new
+
+
 def find_catch_bubbles(frame):
     """Recortes dos balões "Você pegou um ...": a cápsula azul-escura com o ícone do peixe fica à esquerda."""
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
