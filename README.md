@@ -2,7 +2,7 @@
 
 Bot de autopesca para o Jardim Flutuante do Habbo Hotel: Origins utilizando visão computacional com OpenCV.
 
-- 🎬 Vídeo: https://www.youtube.com/watch?v=GdBfXMOAc3Q
+- 🎬 Vídeo: https://youtu.be/dTrKskl54Vw
 - 🎬 Demo Linux (painel, controle remoto, troca de quarto): [demo.mp4](demo.mp4)
 
 ## 📋 Descrição
