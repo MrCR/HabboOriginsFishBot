@@ -55,6 +55,12 @@ if sys.platform == "win32":
         def press(self, key):
             pyautogui.press(key)
 
+        def key_down(self, key):
+            pyautogui.keyDown(key)
+
+        def key_up(self, key):
+            pyautogui.keyUp(key)
+
 else:
     import time
     from Xlib import XK, X, display
@@ -149,3 +155,11 @@ else:
         def press_special(self, name):
             """Enter, Escape, BackSpace..."""
             self._key(XK.string_to_keysym(name))
+
+        def key_down(self, key):
+            xtest.fake_input(self.d, X.KeyPress, self.d.keysym_to_keycode(XK.string_to_keysym(key)))
+            self.d.sync()
+
+        def key_up(self, key):
+            xtest.fake_input(self.d, X.KeyRelease, self.d.keysym_to_keycode(XK.string_to_keysym(key)))
+            self.d.sync()

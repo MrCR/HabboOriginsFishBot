@@ -10,6 +10,8 @@ from navigator import SITE_ROOMS, navigate, find as find_ui
 from fish_map import best_room, CAUGHT_FILE, caught
 from chat_ocr import find_catch_bubbles, read as read_bubble, catch_name
 from minigame import find_minigame, key_for
+from kraken import event_active, weak_spot, pull_action
+from holes import find_holes, best_kinds, stand_point
 
 
 # HSV da água
@@ -37,6 +39,10 @@ AUTO_ROOM_EVERY = 600 # s entre checagens do melhor quarto para os peixes que fa
 CAPTURE_AFTER_CATCH = 6  # s de telas salvas em captures/ quando a linha sai da água (balão "Você pegou...")
 CAPTURES_DIR = "captures"
 
+HOLE_ROOM = "MEU_QUARTO"  # quarto com buracos de pesca (mobis): pesca por duplo clique, não por sombra
+HOLE_WAIT = 20            # s esperando peixe depois do duplo clique antes de desistir do buraco
+HOLE_COOLDOWN = 120       # s sem voltar a um buraco vazio ou bloqueado
+
 TOOLBAR_HEIGHT = 55  # barra inferior do cliente, fora da busca
 
 ROOM_NAME = None
@@ -53,12 +59,22 @@ target_pos = None
 search_start_time = time.time()
 
 last_room_check = 0
+last_room_seen = 0
+room_pending = None
 recent_bubbles = {}  # texto -> quando foi visto (o balão sobe por vários segundos)
 capture_until = 0
 last_capture = 0
 last_close = 0
 
+hole_target = None
+hole_started = 0
+hole_cool = {}
+last_catch = 0
+
 in_minigame = False
+in_kraken = False
+space_down = False
+last_throw = 0
 last_key = 0
 minigame_seen = 0
 
@@ -222,6 +238,20 @@ while True:
     if AREA_MASK is None or AREA_MASK.shape != frame.shape[:2]:
         update_room(frame)
 
+    # percebe troca de quarto feita na mão (navegador): mesmo quarto novo 2x seguidas, ignorando "não sei"
+    if time.time() - last_room_seen > 5 and not in_minigame and not in_kraken:
+        last_room_seen = time.time()
+        seen, _ = detect_room(frame)
+        if seen and seen != ROOM_NAME:
+            if room_pending == seen:
+                update_room(frame)
+                hole_target = None
+                state = "SEARCHING"
+                search_start_time = time.time()
+            room_pending = seen
+        else:
+            room_pending = None
+
     # telas depois de pescar: material para ler o balão "Você pegou um ...!"
     if time.time() < capture_until and time.time() - last_capture > 0.5:
         os.makedirs(CAPTURES_DIR, exist_ok=True)
@@ -236,6 +266,7 @@ while True:
         recent_bubbles[text] = time.time()
         name = catch_name(text)
         if name:
+            last_catch = time.time()
             new = name.lower() not in caught()
             print(f"Pegou: {name}" + ("  << NOVO PEIXE!" if new else ""))
             if new:
@@ -246,6 +277,17 @@ while True:
             os.makedirs(CAPTURES_DIR, exist_ok=True)
             cv2.imwrite(f"{CAPTURES_DIR}/bubble_{time.strftime('%Y%m%d_%H%M%S')}.png", band)
             print("Balão de captura com letra desconhecida, salvo em captures/:", text)
+
+    # aviso "New fish discovered!" fica na tela até alguém fechar: fecha no X (87 px à direita do título)
+    if not in_minigame and time.time() - last_close > 2:
+        disc = find_ui(frame, "discovered")
+        if disc:
+            os.makedirs(CAPTURES_DIR, exist_ok=True)
+            cv2.imwrite(f"{CAPTURES_DIR}/newfish_{time.strftime('%Y%m%d_%H%M%S')}.png", frame)
+            print("Fechando aviso de peixe novo")
+            game.click(disc[0] + 87, disc[1] + 2)
+            last_close = time.time()
+            continue
 
     # a mão (inventário) abre sozinha quando entra peixe e cobre parte do lago: fecha
     if not in_minigame and time.time() - last_close > 2:
@@ -259,7 +301,7 @@ while True:
             continue
 
     # troca para o quarto com mais peixes faltando agora (só entre uma pesca e outra)
-    if AUTO_ROOM and state == "SEARCHING" and not in_minigame and time.time() - last_room_check > AUTO_ROOM_EVERY:
+    if AUTO_ROOM and state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - last_room_check > AUTO_ROOM_EVERY:
         last_room_check = time.time()
         best = best_room(SITE_ROOMS)
         if best and best != ROOM_NAME:
@@ -270,12 +312,49 @@ while True:
                 search_start_time = time.time()
 
 
+    # ---------------- EVENTO DO KRAKEN ----------------
+    # durante o evento não pesca: acerta o olho (fase 1) e puxa com Espaço conforme a seta do jogo (fase 2)
+
+    pull = pull_action(frame)
+    kraken_on = pull is not None or event_active(frame)
+
+    if kraken_on:
+        if not in_kraken:
+            print("Evento do Kraken! Pausando a pesca")
+            in_kraken = True
+        if pull == "hold" and not space_down:
+            game.key_down("space")
+            space_down = True
+        elif pull != "hold" and space_down:
+            game.key_up("space")
+            space_down = False
+        if pull is None:
+            eye = weak_spot(frame)
+            if eye and time.time() - last_throw > 1:
+                print("Arpão no olho do Kraken em", eye)
+                game.click(*eye)
+                last_throw = time.time()
+    else:
+        if space_down:
+            game.key_up("space")
+            space_down = False
+        if in_kraken:
+            print("Evento do Kraken terminou, voltando a pescar")
+            in_kraken = False
+            reset_motion()
+            state = "SEARCHING"
+            search_start_time = time.time()
+
     # ---------------- MINIGAME (Q/E) ----------------
     # aparece por cima de qualquer estado; enquanto ele está aberto as teclas vão todas para ele
 
-    mg = find_minigame(frame)
+    mg = None if kraken_on else find_minigame(frame)
 
-    if mg:
+    if kraken_on:
+
+        pass
+
+    elif mg:
 
         minigame_seen = time.time()
 
@@ -308,6 +387,43 @@ while True:
         time.sleep(2)
         state = "SEARCHING"
         search_start_time = time.time()
+
+    # ---------------- BURACOS DE PESCA (quarto próprio) ----------------
+    # anda até um tile vizinho (o duplo clique não faz andar), duplo clique no buraco, espera o balão de captura
+
+    elif ROOM_NAME == HOLE_ROOM:
+
+        now = time.time()
+
+        if hole_target and (last_catch > hole_started or now - hole_started > HOLE_WAIT):
+            caught_here = last_catch > hole_started
+            key = (hole_target[0] // 8, hole_target[1] // 8)
+            if not caught_here:
+                print("Buraco sem peixe ou bloqueado, tentando outro")
+                hole_cool[key] = now + HOLE_COOLDOWN
+            hole_target = None
+
+        if hole_target is None:
+            holes = find_holes(frame)
+            order, score = best_kinds(sorted({k for k, _ in holes})) if holes else ([], {})
+            pick = None
+            for kind in order:
+                free = [c for k, c in holes if k == kind and hole_cool.get((c[0] // 8, c[1] // 8), 0) < now]
+                if free:
+                    pick = (kind, nearest(free, target_pos) if target_pos else free[0])
+                    break
+            if pick:
+                kind, hole = pick
+                spot = stand_point(frame, hole, holes)
+                if spot and (target_pos is None or dist(spot, target_pos) > 4):
+                    game.click(*spot)
+                    time.sleep(2 + (dist(spot, target_pos) / 60 if target_pos else 3))
+                    target_pos = spot
+                print(f"Pescando no buraco {kind[5:]} em {hole} ({score[kind]} peixes faltando ativos nesse tipo)")
+                game.click(*hole)
+                time.sleep(0.12)
+                game.click(*hole)
+                hole_target, hole_started = hole, time.time()
 
     # ---------------- SEARCHING ----------------
 

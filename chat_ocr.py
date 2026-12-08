@@ -31,12 +31,53 @@ def _interior(img):
     return img[:, cols.min():cols.max() + 1] if len(cols) else img[:, :0]
 
 
+MAX_LINE = 13  # px de altura de uma linha com acento e descendente
+LINE_GAP = 3  # linhas vazias que separam duas linhas de texto (acento fica a 1-2 px da letra)
+
+
+def _lines(ink):
+    """Faixas (y0, y1) de cada linha de texto: nomes compridos quebram o balão em duas."""
+    rows = np.nonzero(ink.any(axis=1))[0]
+    if len(rows) == 0:
+        return []
+    out, start, prev = [], rows[0], rows[0]
+    for r in rows[1:]:
+        if r - prev > LINE_GAP:
+            out.append((start, prev + 1))
+            start = r
+        prev = r
+    out.append((start, prev + 1))
+    # descendentes (g, p) quase encostam na linha de baixo: faixa alta demais = 2 linhas, corta na fileira mais vazia
+    split = []
+    for y0, y1 in out:
+        if y1 - y0 > MAX_LINE:
+            counts = ink[y0 + 8:y1 - 5].sum(axis=1)
+            cut = y0 + 8 + int(np.argmin(counts))
+            split += [(y0, cut), (cut + 1, y1)]
+        else:
+            split.append((y0, y1))
+    return split
+
+
 def glyphs(img):
-    """Lista de (bitmap da letra, espaço antes?, topo) da esquerda para a direita."""
+    """Lista de (bitmap da letra, espaço antes?, topo) da esquerda para a direita, linha por linha."""
     img = _interior(img)
     if img.size == 0:
         return []
     ink = _ink(img)
+    out = []
+    for n, (y0, y1) in enumerate(_lines(ink)):
+        line = _glyphs_line(ink[y0:y1])
+        if n and line:  # quebra de linha conta como espaço
+            bm, _, top = line[0]
+            line[0] = (bm, True, top)
+        # topo relativo à linha: as duas linhas usam a mesma régua
+        base = min(t for _, _, t in line) if line else 0
+        out += [(bm, sp, t - base) for bm, sp, t in line]
+    return out
+
+
+def _glyphs_line(ink):
     cols = ink.any(axis=0)
     out, x, gap = [], 0, 0
     W = ink.shape[1]
@@ -68,7 +109,7 @@ def load_font():
 
 
 def _baseline_top(gs):
-    return min(top for _, _, top in gs) if gs else 0
+    return 0  # glyphs() já devolve o topo relativo à própria linha
 
 
 def learn(img, text):
@@ -126,7 +167,7 @@ def find_catch_bubbles(frame):
     n, _, stats, _ = cv2.connectedComponentsWithStats(capsule)
     out = []
     for x, y, w, h, area in stats[1:]:
-        if 18 <= w <= 45 and 10 <= h <= 22 and area >= 60:
+        if 18 <= w <= 45 and 10 <= h <= 40 and area >= 60:  # até 40: balão de duas linhas
             band = frame[max(0, y - 3):y + h + 3, x + w:min(frame.shape[1], x + w + 320)]
             if not band.size:
                 continue

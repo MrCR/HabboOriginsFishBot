@@ -17,14 +17,18 @@ LIST_BOTTOM = 370      # y onde termina a lista do navegador (abaixo fica a pré
 
 # quarto -> passos; (modelo, dx) clica dx px à direita do item (ex: o "Abrir" da categoria)
 ROUTES = {
-    "INFOBUS_PARK": ["infobus_park"],
-    "GARDEN": ["jardim_flutuante"],
-    "SNOUTHILL_PIER": [("fora_do_hotel", 220), "snouthill_pier"],
+    "INFOBUS_PARK": ["tab_publicos", "infobus_park"],
+    "GARDEN": ["tab_publicos", "jardim_flutuante"],
+    "SNOUTHILL_PIER": ["tab_publicos", ("fora_do_hotel", 220), "snouthill_pier"],
+    "MEU_QUARTO": ["tab_hospedes", "meus", "pesca"],  # o seu quarto "Pesca", com os buracos de pesca
 }
 # nome do quarto no site (fish_data.json) -> quarto do bot
-SITE_ROOMS = {"Infobus Park": "INFOBUS_PARK", "Port Hana": "GARDEN", "Snouthill Pier": "SNOUTHILL_PIER"}
+SITE_ROOMS = {"Infobus Park": "INFOBUS_PARK", "Port Hana": "GARDEN", "Snouthill Pier": "SNOUTHILL_PIER",
+              # buracos de pesca (mobis) no seu quarto
+              "Glukko Hole": "MEU_QUARTO", "Deepgrove Hole": "MEU_QUARTO", "Guest Room": "MEU_QUARTO"}
 
-TEXT = {"infobus_park", "jardim_flutuante", "fora_do_hotel", "snouthill_pier", "public_rooms", "fechar"}
+TEXT = {"infobus_park", "jardim_flutuante", "fora_do_hotel", "snouthill_pier", "public_rooms", "fechar",
+        "tab_hospedes", "tab_publicos", "meus", "pesca", "discovered"}
 _tpl = {}
 
 

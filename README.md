@@ -137,6 +137,19 @@ Pelo terminal: `python rooms.py areas INFOBUS_PARK`.
 - Com **Trocar de quarto sozinho** marcado no painel (`--auto-room`), a cada 10 min o bot vai
   para o quarto com mais peixes faltando naquele horário.
 
+### 🕳️ Buracos de pesca no seu quarto
+
+Rota `MEU_QUARTO` no navegador (Quartos de Hóspedes → Meu(s) → Pesca). No quarto, o bot acha os
+buracos por tipo (`holes.py`: gelo/Arctic, Glukko, Deepgrove, areia/Sandy), escolhe o tipo com mais
+peixes faltando no horário, anda até um tile vizinho livre (o duplo clique não faz o boneco andar)
+e pesca com duplo clique. Sem peixe em 20s, considera o buraco vazio/bloqueado e tenta outro.
+
+### 🐙 Evento do Kraken
+
+Com o banner do evento na tela o bot para de pescar. Fase "acerte o olho": clica no olho, logo
+abaixo do texto "Ponto fraco!". Fase "TODOS JUNTOS": segura/solta Espaço conforme a seta
+SEGURE/SOLTE do próprio jogo (`kraken.py`). Não desvia das zonas vermelhas no píer.
+
 ### 4️⃣ Modo Debug (Opcional)
 
 Pressione **F1** para ativar/desativar o modo debug. No modo debug, você verá:
