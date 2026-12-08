@@ -31,6 +31,8 @@ MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
 BOBBER_RADIUS = 70    # px do alvo onde a nossa boia cai ao lançar
 BOBBER_GONE_AFTER = 3 # s sem ver a nossa boia = pesca terminou
+CATCH_IGNORE_RADIUS = 90  # px em volta de onde acabou de pescar: o peixe pendurado na vara parece sombra
+CATCH_IGNORE_SECS = 10
 
 KEY_INTERVAL = 0.08   # s mínimos entre teclas no minigame
 
@@ -72,6 +74,7 @@ capture_until = 0
 last_capture = 0
 last_close = 0
 
+ignore_zone = None  # (centro, até quando): peixe pendurado na própria vara depois da captura
 hole_target = None
 hole_busy_until = 0
 FISHING_BUBBLE = cv2.imread("nav/fishing_bubble.png")
@@ -454,6 +457,8 @@ while True:
 
         print("Minigame terminou")
         in_minigame = False
+        if target_pos:
+            ignore_zone = (target_pos, time.time() + CATCH_IGNORE_SECS)
         if mg_log:
             mg_log["end"] = time.time()
             mg_pending, mg_log = mg_log, None
@@ -521,6 +526,9 @@ while True:
 
 
         fishes = detect_fish(frame)
+
+        if fishes and ignore_zone and time.time() < ignore_zone[1]:
+            fishes = [f for f in fishes if dist(f, ignore_zone[0]) > CATCH_IGNORE_RADIUS]
 
         if fishes:
 
@@ -619,6 +627,8 @@ while True:
         elif time.time() - bobber_seen > BOBBER_GONE_AFTER:
 
             print("Linha saiu da água")
+
+            ignore_zone = (my_bobber, time.time() + CATCH_IGNORE_SECS)
 
             capture_until = time.time() + CAPTURE_AFTER_CATCH
 

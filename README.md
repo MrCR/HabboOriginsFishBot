@@ -195,7 +195,15 @@ O bot utiliza:
 
 Quando o minigame aparece (em qualquer estado), o bot acha a barra verde/vermelha, mede o ângulo
 do ponteiro e aperta **Q** se ele pende para a direita e **E** se pende para a esquerda, até a barra
-encher. Tudo é proporcional à barra, então funciona em qualquer zoom. Se as teclas estiverem
+encher. Tudo é proporcional à barra, então funciona em qualquer zoom.
+
+![Minigame Q/E em andamento: o bot mantém o ponteiro no meio enquanto a barra verde enche](prints/minigame.png)
+
+No fim, o balão de captura confirma o peixe (no evento Pesca Frenética todo peixe é dourado e
+vem com minigame). Cada partida vai para `minigames.csv` (jogados/ganhos/perdidos) e a tela é
+gravada em `captures/minigames/` para calibrar.
+
+![Balão de captura do peixe dourado](prints/minigame_golden.png) Se as teclas estiverem
 invertidas, troque `KEY_LEFT`/`KEY_RIGHT` no `minigame.py`. Para testar numa captura:
 `python minigame.py print.png`.
 
