@@ -492,9 +492,7 @@ while True:
         minigame_record(frame)
 
         key = key_for(mg)
-        # longe do centro aperta a cada volta: nas derrotas o ponteiro ficava segundos travado lá fora
-        interval = 0 if abs(mg["offset"]) > 15 else KEY_INTERVAL
-        pressed = key and time.time() - last_key > interval
+        pressed = key and time.time() - last_key > KEY_INTERVAL
 
         if pressed:
             game.press(key)

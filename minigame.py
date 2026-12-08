@@ -57,6 +57,8 @@ def find_minigame(frame):
 
     # ponteiro: pixels quase brancos dentro do miolo azul (a borda cinza do mostrador fica de fora)
     inner = roi[dy0:dy1, dx0 + dial_w // 8:dx1 - dial_w // 8]
+    if inner.size == 0:  # mancha azul de uma linha só (falso positivo)
+        return None
     white = ((inner[..., 1] < 60) & (inner[..., 2] > 225)).astype(np.uint8)
     # só a maior mancha branca: pedaços do aro cinza claro também passam no filtro
     n, labels, stats, _ = cv2.connectedComponentsWithStats(white)

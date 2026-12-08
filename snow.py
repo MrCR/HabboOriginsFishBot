@@ -1,7 +1,7 @@
 """Evento da neve: pega bola no "Monte de Neve" e arremessa no "Boneco de Neve".
 
 Monte e boneco só você vê e o boneco troca de skin a cada acerto, então o bot não reconhece
-o desenho: procura manchas cor de neve e passa o mouse em cima. O painel do canto inferior
+o desenho: procura manchas cor de neve e clica nelas. O painel do canto inferior
 direito diz o que é. O boneco revida em quem acertou: antes da bola chegar aparece um
 quadrado vermelho no chão, e o bot sai de cima dele.
 """
@@ -100,7 +100,7 @@ def step(game, frame):
         key = (x // 20, y // 20, want)
         if time.time() - not_target.get(key, 0) < SKIP_FOR:
             continue
-        game.hover(x, y)
+        game.click(x, y)  # o painel de informação mostra o item selecionado (clique), não o do mouse em cima
         time.sleep(HOVER_WAIT)
         if not find(_grab(game), want, 0.8):
             not_target[key] = time.time()

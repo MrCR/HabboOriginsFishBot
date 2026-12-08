@@ -154,7 +154,7 @@ SEGURE/SOLTE do próprio jogo (`kraken.py`). Não desvia das zonas vermelhas no 
 
 Com o ícone de floco no canto superior esquerdo o bot para de pescar e joga o evento
 (`snow.py`): duplo clique num "Monte de Neve" para pegar a bola, duplo clique no "Boneco de
-Neve" para arremessar. Como o boneco troca de skin a cada acerto, o bot passa o mouse nas
+Neve" para arremessar. Como o boneco troca de skin a cada acerto, o bot clica nas
 manchas cor de neve e confere o nome no painel de informação. Quando aparece o quadrado
 vermelho (a bola de volta do boneco), sai de cima dele.
 
