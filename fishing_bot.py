@@ -91,6 +91,9 @@ mg_record_until = 0
 mg_last_shot = 0
 in_kraken = False
 in_snow = False
+last_retry = 0
+RETRY_LOST = 120  # s entre tentativas de reconectar com o hotel fora do ar
+RETRY_LOGIN = 60  # s entre cliques no "Entrar" da Steam
 space_down = False
 last_throw = 0
 last_key = 0
@@ -361,11 +364,30 @@ while True:
             last_close = time.time()
             continue
 
+    # "Conexão perdida" (hotel fora do ar, ex.: manutenção): "Entrar de novo" a cada RETRY_LOST s, sem pescar
+    if find_ui(frame, "conexao_perdida"):
+        again = find_ui(frame, "entrar_de_novo")
+        if again and time.time() - last_retry > RETRY_LOST:
+            print("Conexão perdida, tentando entrar de novo")
+            game.click(*again)
+            last_retry = time.time()
+        time.sleep(1)
+        continue
+
     # caiu a conexão: OK no aviso, "Entrar" da Steam (conta vinculada, sem senha) e fecha o quadro de avisos
     if not in_minigame and time.time() - last_close > 2:
         ok = find_ui(frame, "desconectado") and find_ui(frame, "ok_desconectado")
         login = not ok and find_ui(frame, "steam_entrar")
+        if login and time.time() - last_retry < RETRY_LOGIN:
+            time.sleep(1)  # tela de login com o hotel em manutenção: espera para tentar de novo, sem pescar
+            continue
         board = not ok and not login and find_ui(frame, "quadro_avisos")
+        notice = not (ok or login or board) and find_ui(frame, "aviso") and find_ui(frame, "aviso_ok")
+        if notice:
+            print("Fechando aviso do hotel (manutenção)")
+            game.click(*notice)
+            last_close = time.time()
+            continue
         if ok or login or board:
             os.makedirs(CAPTURES_DIR, exist_ok=True)
             cv2.imwrite(f"{CAPTURES_DIR}/reconexao_{time.strftime('%Y%m%d_%H%M%S')}.png", frame)
@@ -375,6 +397,7 @@ while True:
             elif login:
                 print("Entrando pela Steam")
                 game.click(login[0], login[1] + 12)  # o link "Entrar" fica embaixo do logo
+                last_retry = time.time()
                 time.sleep(15)
             else:
                 print("Fechando o quadro de avisos")
