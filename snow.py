@@ -44,7 +44,8 @@ def danger_tile(frame):
     hsv = cv2.cvtColor(frame[:SCENE_BOTTOM], cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, (0, 150, 180), (10, 255, 255)) | cv2.inRange(hsv, (170, 150, 180), (180, 255, 255))
     for st, c in _blobs(mask, 120):
-        if 25 <= st[2] <= 40 and 10 <= st[3] <= 22:
+        # piso em losango (~45% da caixa); o prédio vermelho cortado no topo da tela tem o mesmo tamanho
+        if 25 <= st[2] <= 40 and 10 <= st[3] <= 22 and st[1] > 0 and st[4] >= 0.4 * st[2] * st[3]:
             return int(c[0]), int(c[1])
     return None
 

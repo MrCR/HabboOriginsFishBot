@@ -361,6 +361,30 @@ while True:
             last_close = time.time()
             continue
 
+    # caiu a conexão: OK no aviso, "Entrar" da Steam (conta vinculada, sem senha) e fecha o quadro de avisos
+    if not in_minigame and time.time() - last_close > 2:
+        ok = find_ui(frame, "desconectado") and find_ui(frame, "ok_desconectado")
+        login = not ok and find_ui(frame, "steam_entrar")
+        board = not ok and not login and find_ui(frame, "quadro_avisos")
+        if ok or login or board:
+            os.makedirs(CAPTURES_DIR, exist_ok=True)
+            cv2.imwrite(f"{CAPTURES_DIR}/reconexao_{time.strftime('%Y%m%d_%H%M%S')}.png", frame)
+            if ok:
+                print("Desconectado! Reconectando")
+                game.click(*ok)
+            elif login:
+                print("Entrando pela Steam")
+                game.click(login[0], login[1] + 12)  # o link "Entrar" fica embaixo do logo
+                time.sleep(15)
+            else:
+                print("Fechando o quadro de avisos")
+                game.click(board[0] + 261, board[1] + 1)
+            last_close = time.time()
+            reset_motion()
+            state = "SEARCHING"
+            search_start_time = time.time()
+            continue
+
     # a mão (inventário) abre sozinha quando entra peixe e cobre parte do lago: fecha
     if not in_minigame and time.time() - last_close > 2:
         close_btn = find_ui(frame, "fechar")
@@ -445,7 +469,9 @@ while True:
         minigame_record(frame)
 
         key = key_for(mg)
-        pressed = key and time.time() - last_key > KEY_INTERVAL
+        # longe do centro aperta a cada volta: nas derrotas o ponteiro ficava segundos travado lá fora
+        interval = 0 if abs(mg["offset"]) > 15 else KEY_INTERVAL
+        pressed = key and time.time() - last_key > interval
 
         if pressed:
             game.press(key)
