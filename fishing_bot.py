@@ -31,8 +31,8 @@ MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
 BOBBER_RADIUS = 70    # px do alvo onde a nossa boia cai ao lançar
 BOBBER_GONE_AFTER = 3 # s sem ver a nossa boia = pesca terminou
-CATCH_IGNORE_RADIUS = 90  # px em volta de onde acabou de pescar: o peixe pendurado na vara parece sombra
-CATCH_IGNORE_SECS = 10
+AVATAR_MASK_R = 80        # px em volta do boneco sem procurar peixe: a sombra dele na beira do píer,
+                          # a linha e o peixe pendurado na vara parecem sombra de peixe
 
 KEY_INTERVAL = 0.08   # s mínimos entre teclas no minigame
 
@@ -74,7 +74,7 @@ capture_until = 0
 last_capture = 0
 last_close = 0
 
-ignore_zone = None  # (centro, até quando): peixe pendurado na própria vara depois da captura
+avatar_pos = None  # onde o boneco está: ponto de espera, ou ao lado da última boia
 hole_target = None
 hole_busy_until = 0
 FISHING_BUBBLE = cv2.imread("nav/fishing_bubble.png")
@@ -132,13 +132,16 @@ def update_room(frame):
         AREA_MASK[y:y + ah, x:x + aw] = 255
     reset_motion()
 
+    global target_pos, avatar_pos
+    if entered:
+        avatar_pos = None  # posição do quarto anterior não vale aqui
     spot = load_spots().get(name)
     if entered and spot:
-        global target_pos
         print("Andando até o ponto de espera", spot)
         game.click(*spot)
         time.sleep(WALK_TIME)
         target_pos = tuple(spot)  # o peixe mais perto daqui é o primeiro alvo
+        avatar_pos = tuple(spot)
 
 
 def reset_motion():
@@ -457,8 +460,6 @@ while True:
 
         print("Minigame terminou")
         in_minigame = False
-        if target_pos:
-            ignore_zone = (target_pos, time.time() + CATCH_IGNORE_SECS)
         if mg_log:
             mg_log["end"] = time.time()
             mg_pending, mg_log = mg_log, None
@@ -527,8 +528,8 @@ while True:
 
         fishes = detect_fish(frame)
 
-        if fishes and ignore_zone and time.time() < ignore_zone[1]:
-            fishes = [f for f in fishes if dist(f, ignore_zone[0]) > CATCH_IGNORE_RADIUS]
+        if fishes and avatar_pos:
+            fishes = [f for f in fishes if dist(f, avatar_pos) > AVATAR_MASK_R]
 
         if fishes:
 
@@ -559,7 +560,8 @@ while True:
         now = time.time()
 
         fishes = [f for f in (detect_fish(frame) or [])
-                  if abs(f[0] - target_pos[0]) < FOLLOW_RADIUS and abs(f[1] - target_pos[1]) < FOLLOW_RADIUS]
+                  if abs(f[0] - target_pos[0]) < FOLLOW_RADIUS and abs(f[1] - target_pos[1]) < FOLLOW_RADIUS
+                  and not (avatar_pos and dist(f, avatar_pos) <= AVATAR_MASK_R)]
 
         if fishes:
             target_pos = nearest(fishes, target_pos)
@@ -573,6 +575,7 @@ while True:
             # parar de clicar: clique com a linha na água conta como auto click e trava o estado pescando
             my_bobber = nearest(mine, target_pos)
             bobber_seen = now
+            avatar_pos = my_bobber  # o boneco está na beira, do lado da boia
 
             print("Linha na água em", my_bobber, "- esperando o peixe")
 
@@ -628,7 +631,6 @@ while True:
 
             print("Linha saiu da água")
 
-            ignore_zone = (my_bobber, time.time() + CATCH_IGNORE_SECS)
 
             capture_until = time.time() + CAPTURE_AFTER_CATCH
 
@@ -646,6 +648,8 @@ while True:
 
         for x, y, aw, ah in AREAS:
             cv2.rectangle(frame, (x, y), (x + aw, y + ah), (255, 200, 0), 1)
+        if avatar_pos:
+            cv2.circle(frame, avatar_pos, AVATAR_MASK_R, (0, 0, 255), 1)
 
         cv2.putText(
             frame,
