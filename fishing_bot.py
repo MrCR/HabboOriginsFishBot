@@ -14,6 +14,7 @@ FISH_NAMES = [f["name"] for f in load_fish()]
 from minigame import find_minigame, key_for
 from kraken import event_active, weak_spot, pull_action
 from holes import find_holes, best_kinds, stand_point
+import snow
 
 
 # HSV da água
@@ -89,6 +90,7 @@ mg_pending = None      # minigame terminado esperando o resultado
 mg_record_until = 0
 mg_last_shot = 0
 in_kraken = False
+in_snow = False
 space_down = False
 last_throw = 0
 last_key = 0
@@ -475,6 +477,25 @@ while True:
 
         reset_motion()
         time.sleep(2)
+        state = "SEARCHING"
+        search_start_time = time.time()
+
+    # ---------------- EVENTO DA NEVE ----------------
+    # a neve atrapalha a pesca: joga o evento (monte -> bola -> boneco) até o contador sumir
+
+    elif snow.event_active(frame):
+
+        if not in_snow:
+            print("Evento da neve! Jogando bola no boneco em vez de pescar")
+            in_snow = True
+        snow.step(game, frame)
+
+    elif in_snow:
+
+        print("Evento da neve terminou, voltando a pescar")
+        in_snow = False
+        snow.holding = False
+        reset_motion()
         state = "SEARCHING"
         search_start_time = time.time()
 

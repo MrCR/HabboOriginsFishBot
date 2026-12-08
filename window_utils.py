@@ -55,6 +55,10 @@ if sys.platform == "win32":
         def press(self, key):
             pyautogui.press(key)
 
+        def hover(self, x, y):
+            c = get_client_rect(self.title)
+            pyautogui.moveTo(c["left"] + x, c["top"] + y, 0.2)
+
         def double_click(self, x, y):
             c = get_client_rect(self.title)
             pyautogui.moveTo(c["left"] + x, c["top"] + y, 0.2)
@@ -122,6 +126,15 @@ else:
             self.d.sync()
 
         def click(self, x, y):
+            self.hover(x, y)
+            time.sleep(0.15)
+            xtest.fake_input(self.d, X.ButtonPress, 1)
+            self.d.sync()
+            time.sleep(0.05)
+            xtest.fake_input(self.d, X.ButtonRelease, 1)
+            self.d.sync()
+
+        def hover(self, x, y):
             pos = self.root.translate_coords(self.win, x, y)  # cliente -> root
             # igual ao pyautogui.moveTo(..., 0.2): o jogo (~25 FPS) precisa ver o mouse chegando
             # e parado em cima do alvo antes do clique, senão ignora
@@ -132,12 +145,6 @@ else:
                                  y=start.root_y + (pos.y - start.root_y) * i // 10)
                 self.d.sync()
                 time.sleep(0.02)
-            time.sleep(0.15)
-            xtest.fake_input(self.d, X.ButtonPress, 1)
-            self.d.sync()
-            time.sleep(0.05)
-            xtest.fake_input(self.d, X.ButtonRelease, 1)
-            self.d.sync()
 
         def press(self, key):
             # vai para a janela sob o ponteiro (no :99 não há window manager; o bot já clicou no jogo)

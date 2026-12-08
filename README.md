@@ -150,6 +150,14 @@ Com o banner do evento na tela o bot para de pescar. Fase "acerte o olho": clica
 abaixo do texto "Ponto fraco!". Fase "TODOS JUNTOS": segura/solta Espaço conforme a seta
 SEGURE/SOLTE do próprio jogo (`kraken.py`). Não desvia das zonas vermelhas no píer.
 
+### ❄️ Evento da neve
+
+Com o ícone de floco no canto superior esquerdo o bot para de pescar e joga o evento
+(`snow.py`): duplo clique num "Monte de Neve" para pegar a bola, duplo clique no "Boneco de
+Neve" para arremessar. Como o boneco troca de skin a cada acerto, o bot passa o mouse nas
+manchas cor de neve e confere o nome no painel de informação. Quando aparece o quadrado
+vermelho (a bola de volta do boneco), sai de cima dele.
+
 ### 4️⃣ Modo Debug (Opcional)
 
 Pressione **F1** para ativar/desativar o modo debug. No modo debug, você verá:
