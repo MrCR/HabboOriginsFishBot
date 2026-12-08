@@ -45,6 +45,10 @@ HOLE_ROOM = "MEU_QUARTO"  # quarto com buracos de pesca (mobis): pesca por duplo
 HOLE_WAIT = 20            # s esperando peixe depois do duplo clique antes de desistir do buraco
 HOLE_COOLDOWN = 120       # s sem voltar a um buraco vazio ou bloqueado
 
+MINIGAME_LOG = "minigames.csv"   # um minigame por linha, para ver quantos jogou/ganhou/perdeu
+MINIGAME_SHOTS = 0.25             # s entre telas gravadas do minigame (captures/minigames/<hora>/)
+MINIGAME_RESULT_WAIT = 8          # s depois do fim esperando o balão "Você pegou..." (= ganhou)
+
 TOOLBAR_HEIGHT = 55  # barra inferior do cliente, fora da busca
 
 ROOM_NAME = None
@@ -76,6 +80,10 @@ hole_cool = {}
 last_catch = 0
 
 in_minigame = False
+mg_log = None          # minigame em andamento
+mg_pending = None      # minigame terminado esperando o resultado
+mg_record_until = 0
+mg_last_shot = 0
 in_kraken = False
 space_down = False
 last_throw = 0
@@ -218,6 +226,33 @@ def detect_fish(frame):
     return fishes
 
 
+def minigame_record(frame):
+    """Grava a tela do minigame (amostragem para calibrar)."""
+    global mg_last_shot
+    if mg_log and time.time() - mg_last_shot >= MINIGAME_SHOTS:
+        cv2.imwrite(os.path.join(mg_log["dir"], f"{time.time() - mg_log['start']:06.2f}.jpg"), frame,
+                    [cv2.IMWRITE_JPEG_QUALITY, 90])
+        mg_last_shot = time.time()
+
+
+def minigame_finish(m):
+    """Fecha o registro do minigame em minigames.csv e mostra o placar do dia."""
+    won = bool(m.get("catch")) or m["last"] >= 0.9
+    new = not os.path.exists(MINIGAME_LOG)
+    with open(MINIGAME_LOG, "a") as f:
+        if new:
+            f.write("inicio,duracao_s,teclas_q,teclas_e,barra_max,barra_final,resultado,peixe,pasta\n")
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(m['start']))},{m['end'] - m['start']:.1f},"
+                f"{m['q']},{m['e']},{m['max']:.2f},{m['last']:.2f},{'ganhou' if won else 'perdeu'},"
+                f"{(m.get('catch') or '').replace(',', ' ')},{m['dir']}\n")
+    today = time.strftime("%Y-%m-%d")
+    with open(MINIGAME_LOG) as f:
+        rows = [line.split(",") for line in f.read().splitlines()[1:] if line.startswith(today)]
+    wins = sum(r[6] == "ganhou" for r in rows)
+    print(f"Minigame {'GANHOU' if won else 'perdeu'} ({m.get('catch') or 'sem balão'}, barra final {m['last']:.0%}). "
+          f"Hoje: {len(rows)} jogados, {wins} ganhos, {len(rows) - wins} perdidos")
+
+
 def nearest(points, ref):
     return min(points, key=lambda p: (p[0] - ref[0])**2 + (p[1] - ref[1])**2)
 
@@ -256,6 +291,16 @@ while True:
         else:
             room_pending = None
 
+    # alguns segundos de tela depois do minigame (resultado) e fechamento do registro
+    if mg_pending:
+        if time.time() < mg_record_until and time.time() - mg_last_shot >= MINIGAME_SHOTS:
+            cv2.imwrite(os.path.join(mg_pending["dir"], f"{time.time() - mg_pending['start']:06.2f}.jpg"), frame,
+                        [cv2.IMWRITE_JPEG_QUALITY, 90])
+            mg_last_shot = time.time()
+        if mg_pending.get("catch") or time.time() - mg_pending["end"] > MINIGAME_RESULT_WAIT:
+            minigame_finish(mg_pending)
+            mg_pending = None
+
     # telas depois de pescar: material para ler o balão "Você pegou um ...!"
     if time.time() < capture_until and time.time() - last_capture > 0.5:
         os.makedirs(CAPTURES_DIR, exist_ok=True)
@@ -276,6 +321,10 @@ while True:
             if name:
                 learned = learn_known(band, text.replace(raw + "!", name + "!", 1))
                 print(f"Nome deduzido pela base de peixes: {raw} -> {name} ({learned} letras aprendidas)")
+        if mg_log:  # balão no fim do minigame, antes de ele ser dado como encerrado
+            mg_log["catch"] = name or text
+        elif mg_pending and time.time() - mg_pending["end"] < MINIGAME_RESULT_WAIT:
+            mg_pending["catch"] = name or text
         if name:
             last_catch = time.time()
             new = name.lower() not in caught()
@@ -373,12 +422,23 @@ while True:
         if not in_minigame:
             print("Minigame! Equilibrando o ponteiro")
             in_minigame = True
+            if mg_pending:  # outro minigame logo em seguida: fecha o anterior com o que se sabe
+                minigame_finish(mg_pending)
+                mg_pending = None
+            mg_log = {"start": time.time(), "q": 0, "e": 0, "max": 0.0, "last": 0.0,
+                      "dir": os.path.join(CAPTURES_DIR, "minigames", time.strftime("%Y%m%d_%H%M%S"))}
+            os.makedirs(mg_log["dir"], exist_ok=True)
+
+        mg_log["max"] = max(mg_log["max"], mg["progress"])
+        mg_log["last"] = mg["progress"]
+        minigame_record(frame)
 
         key = key_for(mg)
 
         if key and time.time() - last_key > KEY_INTERVAL:
             game.press(key)
             last_key = time.time()
+            mg_log[key] += 1
 
         if debug_mode:
             x, y, dw, dh = mg["dial"]
@@ -394,6 +454,10 @@ while True:
 
         print("Minigame terminou")
         in_minigame = False
+        if mg_log:
+            mg_log["end"] = time.time()
+            mg_pending, mg_log = mg_log, None
+            mg_record_until = time.time() + 3  # tela do resultado logo depois
 
         reset_motion()
         time.sleep(2)

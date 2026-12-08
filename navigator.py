@@ -82,16 +82,32 @@ def _seek(game, name):
     return None
 
 
+def _nav_open(frame):
+    # as abas sempre aparecem com o navegador aberto ("Ir" e "Public Rooms" dependem da tela dentro dele)
+    return bool(find(frame, "tab_publicos") or find(frame, "tab_hospedes"))
+
+
+def _open_nav(game):
+    for _ in range(2):
+        if _nav_open(_grab(game)):
+            return True
+        game.click(*NAV_ICON)
+        for _ in range(6):
+            time.sleep(0.5)
+            if _nav_open(_grab(game)):
+                return True
+    return False
+
+
 def navigate(game, room, detect_room, timeout=20):
     """Vai para o quarto. Devolve True quando o reconhecimento de quarto confirmar a chegada."""
     if room not in ROUTES:
         print(f"Sem caminho no navegador para {room}")
         return False
 
-    frame = _grab(game)
-    if not (find(frame, "ir") or find(frame, "public_rooms")):
-        game.click(*NAV_ICON)
-        time.sleep(1.5)
+    if not _open_nav(game):
+        print("Navegador: não abriu")
+        return False
 
     for step in ROUTES[room]:
         name, dx = step if isinstance(step, tuple) else (step, 0)
