@@ -328,9 +328,11 @@ while True:
             if name:
                 learned = learn_known(band, text.replace(raw + "!", name + "!", 1))
                 print(f"Nome deduzido pela base de peixes: {raw} -> {name} ({learned} letras aprendidas)")
-        if mg_log:  # balão no fim do minigame, antes de ele ser dado como encerrado
+        # só balão de captura conta como vitória (outros balões de chat davam vitória falsa)
+        is_catch = raw or "pegou" in text.lower() or text.endswith("XP)")
+        if mg_log and is_catch:  # balão no fim do minigame, antes de ele ser dado como encerrado
             mg_log["catch"] = name or text
-        elif mg_pending and time.time() - mg_pending["end"] < MINIGAME_RESULT_WAIT:
+        elif is_catch and mg_pending and time.time() - mg_pending["end"] < MINIGAME_RESULT_WAIT:
             mg_pending["catch"] = name or text
         if name:
             last_catch = time.time()
@@ -441,11 +443,16 @@ while True:
         minigame_record(frame)
 
         key = key_for(mg)
+        pressed = key and time.time() - last_key > KEY_INTERVAL
 
-        if key and time.time() - last_key > KEY_INTERVAL:
+        if pressed:
             game.press(key)
             last_key = time.time()
             mg_log[key] += 1
+
+        # leitura de cada volta do loop: para calibrar o controle depois
+        with open(os.path.join(mg_log["dir"], "leituras.csv"), "a") as f:
+            f.write(f"{time.time() - mg_log['start']:.2f},{mg['offset']:.1f},{mg['progress']:.2f},{key if pressed else ''}\n")
 
         if debug_mode:
             x, y, dw, dh = mg["dial"]
