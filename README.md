@@ -203,7 +203,9 @@ No fim, o balão de captura confirma o peixe (no evento Pesca Frenética todo pe
 vem com minigame). Cada partida vai para `minigames.csv` (jogados/ganhos/perdidos) e a tela é
 gravada em `captures/minigames/` para calibrar.
 
-![Balão de captura do peixe dourado](prints/minigame_golden.png) Se as teclas estiverem
+![Balão de captura do peixe dourado](prints/minigame_golden.png)
+
+Se as teclas estiverem
 invertidas, troque `KEY_LEFT`/`KEY_RIGHT` no `minigame.py`. Para testar numa captura:
 `python minigame.py print.png`.
 
