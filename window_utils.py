@@ -55,6 +55,11 @@ if sys.platform == "win32":
         def press(self, key):
             pyautogui.press(key)
 
+        def double_click(self, x, y):
+            c = get_client_rect(self.title)
+            pyautogui.moveTo(c["left"] + x, c["top"] + y, 0.2)
+            pyautogui.doubleClick()
+
         def key_down(self, key):
             pyautogui.keyDown(key)
 
@@ -105,6 +110,16 @@ else:
         def grab(self, x, y, w, h):
             raw = self.win.get_image(x, y, w, h, X.ZPixmap, 0xFFFFFFFF)
             return np.frombuffer(raw.data, np.uint8).reshape(h, w, 4)[..., :3].copy()
+
+        def double_click(self, x, y):
+            # um click() leva ~0,4 s (chegar + parar em cima); dois seguidos não contam como duplo clique
+            self.click(x, y)
+            time.sleep(0.08)
+            xtest.fake_input(self.d, X.ButtonPress, 1)
+            self.d.sync()
+            time.sleep(0.03)
+            xtest.fake_input(self.d, X.ButtonRelease, 1)
+            self.d.sync()
 
         def click(self, x, y):
             pos = self.root.translate_coords(self.win, x, y)  # cliente -> root

@@ -67,6 +67,8 @@ last_capture = 0
 last_close = 0
 
 hole_target = None
+hole_busy_until = 0
+FISHING_BUBBLE = cv2.imread("nav/fishing_bubble.png")
 hole_started = 0
 hole_cool = {}
 last_catch = 0
@@ -273,6 +275,7 @@ while True:
                 with open(CAUGHT_FILE, "a") as f:
                     f.write(name + "\n")
         elif "?" in text and "pegou" in text.lower():
+            last_catch = time.time()  # pegou, só não deu para ler o nome
             # letra que a fonte ainda não conhece: guarda para ensinar depois
             os.makedirs(CAPTURES_DIR, exist_ok=True)
             cv2.imwrite(f"{CAPTURES_DIR}/bubble_{time.strftime('%Y%m%d_%H%M%S')}.png", band)
@@ -395,7 +398,11 @@ while True:
 
         now = time.time()
 
-        if hole_target and (last_catch > hole_started or now - hole_started > HOLE_WAIT):
+        # balão de "pescando" em cima do boneco = linha no buraco: não desiste enquanto ele estiver lá
+        if hole_target and cv2.minMaxLoc(cv2.matchTemplate(frame, FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))[1] >= 0.8:
+            hole_busy_until = now + HOLE_WAIT
+
+        if hole_target and (last_catch > hole_started or (now - hole_started > HOLE_WAIT and now > hole_busy_until)):
             caught_here = last_catch > hole_started
             key = (hole_target[0] // 8, hole_target[1] // 8)
             if not caught_here:
@@ -420,9 +427,7 @@ while True:
                     time.sleep(2 + (dist(spot, target_pos) / 60 if target_pos else 3))
                     target_pos = spot
                 print(f"Pescando no buraco {kind[5:]} em {hole} ({score[kind]} peixes faltando ativos nesse tipo)")
-                game.click(*hole)
-                time.sleep(0.12)
-                game.click(*hole)
+                game.double_click(*hole)
                 hole_target, hole_started = hole, time.time()
 
     # ---------------- SEARCHING ----------------

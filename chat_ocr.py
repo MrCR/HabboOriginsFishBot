@@ -132,7 +132,7 @@ def learn(img, text):
     return new
 
 
-MAX_DIFF = 2  # pixels diferentes tolerados (compressão/borda); acima disso a letra é desconhecida
+MAX_DIFF = 1  # pixels diferentes tolerados (compressão/borda); acima disso a letra é desconhecida
 
 
 def _match(font, bm, top):
