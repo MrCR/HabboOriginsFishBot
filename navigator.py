@@ -1,0 +1,123 @@
+"""Troca de quarto pelo navegador do jogo, procurando os itens da lista por imagem (pasta nav/).
+
+Teste: python navigator.py GARDEN
+"""
+import os
+import sys
+import time
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NAV_ICON = (720, 513)   # botão do navegador na barra inferior
+SCROLL_CLICKS = 3       # cliques na seta por tentativa (o jogo rola enquanto segura; cada clique desce um pouco)
+MAX_SCROLLS = 15
+LIST_BOTTOM = 370      # y onde termina a lista do navegador (abaixo fica a prévia do quarto)
+
+# quarto -> passos; (modelo, dx) clica dx px à direita do item (ex: o "Abrir" da categoria)
+ROUTES = {
+    "INFOBUS_PARK": ["infobus_park"],
+    "GARDEN": ["jardim_flutuante"],
+    "SNOUTHILL_PIER": [("fora_do_hotel", 220), "snouthill_pier"],
+}
+# nome do quarto no site (fish_data.json) -> quarto do bot
+SITE_ROOMS = {"Infobus Park": "INFOBUS_PARK", "Port Hana": "GARDEN", "Snouthill Pier": "SNOUTHILL_PIER"}
+
+TEXT = {"infobus_park", "jardim_flutuante", "fora_do_hotel", "snouthill_pier", "public_rooms", "fechar"}
+_tpl = {}
+
+
+def _dark(img):
+    # texto escuro: o fundo do item muda (cinza/verde/selecionado), as letras não
+    return (cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) < 110).astype(np.uint8) * 255
+
+
+def find(frame, name, threshold=0.85):
+    """Centro do item na tela, ou None."""
+    if name not in _tpl:
+        _tpl[name] = cv2.imread(os.path.join(HERE, "nav", f"{name}.png"))
+    t = _tpl[name]
+    if name in TEXT:
+        # só a lista: o painel de prévia embaixo repete o nome do quarto selecionado
+        res = cv2.matchTemplate(_dark(frame[:LIST_BOTTOM]), _dark(t), cv2.TM_CCORR_NORMED)
+    else:
+        res = cv2.matchTemplate(frame, t, cv2.TM_CCOEFF_NORMED)
+    _, score, _, (x, y) = cv2.minMaxLoc(res)
+    return (x + t.shape[1] // 2, y + t.shape[0] // 2) if score >= threshold else None
+
+
+def _grab(game):
+    w, h = game.size()
+    return game.grab(0, 0, w, h)
+
+
+def _seek(game, name):
+    """Acha o item na lista: volta para "Public Rooms" se estiver numa subcategoria e desce a lista."""
+    frame = _grab(game)
+    pos = find(frame, name)
+    if pos:
+        return pos
+    back = find(frame, "public_rooms")
+    if back:
+        game.click(*back)
+        time.sleep(1)
+        pos = find(_grab(game), name)
+        if pos:
+            return pos
+    for _ in range(MAX_SCROLLS):
+        arrow = find(_grab(game), "scroll_down")
+        if not arrow:
+            return None
+        for _ in range(SCROLL_CLICKS):
+            game.click(*arrow)
+        time.sleep(0.3)
+        pos = find(_grab(game), name)
+        if pos:
+            return pos
+    return None
+
+
+def navigate(game, room, detect_room, timeout=20):
+    """Vai para o quarto. Devolve True quando o reconhecimento de quarto confirmar a chegada."""
+    if room not in ROUTES:
+        print(f"Sem caminho no navegador para {room}")
+        return False
+
+    frame = _grab(game)
+    if not (find(frame, "ir") or find(frame, "public_rooms")):
+        game.click(*NAV_ICON)
+        time.sleep(1.5)
+
+    for step in ROUTES[room]:
+        name, dx = step if isinstance(step, tuple) else (step, 0)
+        pos = _seek(game, name)
+        if pos is None:
+            print(f"Navegador: não achei '{name}'")
+            return False
+        game.click(pos[0] + dx, pos[1])
+        time.sleep(1.2)
+
+    ir = find(_grab(game), "ir")
+    if ir is None:
+        print("Navegador: não achei o botão Ir")
+        return False
+    game.click(*ir)
+
+    end = time.time() + timeout
+    while time.time() < end:
+        time.sleep(1)
+        if detect_room(_grab(game))[0] == room:
+            print(f"Entrou em {room}")
+            return True
+    print(f"Navegador: {room} não carregou em {timeout}s")
+    return False
+
+
+if __name__ == "__main__":
+    from rooms import detect_room
+    from window_utils import WINDOW_TITLE, GameWindow
+
+    if len(sys.argv) != 2 or sys.argv[1] not in ROUTES:
+        sys.exit(f"Uso: python navigator.py <{'|'.join(ROUTES)}>")
+    sys.exit(0 if navigate(GameWindow(WINDOW_TITLE), sys.argv[1], detect_room) else 1)

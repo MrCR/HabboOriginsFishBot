@@ -1,0 +1,2953 @@
+{
+ "source": "https://br.habbofishing.com/fishopedia",
+ "fetched_utc": "2026-12-08T02:28:25+00:00",
+ "hours_timezone": "UTC",
+ "fish": [
+  {
+   "name": "Guppy",
+   "level": "?",
+   "regular_xp": 10,
+   "confirmed_reg": true,
+   "golden_xp": 50,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 4,
+   "tokens": 5,
+   "catch_rate": 85,
+   "active_hours": {
+    "from": 3,
+    "to": 7
+   },
+   "active_days": [
+    "sun"
+   ]
+  },
+  {
+   "name": "Tadpole",
+   "level": 1,
+   "regular_xp": 11,
+   "confirmed_reg": true,
+   "golden_xp": 55,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 5,
+   "catch_rate": 84,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Minnow",
+   "level": 1,
+   "regular_xp": 12,
+   "confirmed_reg": true,
+   "golden_xp": 60,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 6,
+   "catch_rate": 84,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Loach",
+   "level": 3,
+   "regular_xp": 14,
+   "confirmed_reg": true,
+   "golden_xp": 70,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 6,
+   "catch_rate": 83,
+   "active_hours": {
+    "from": 17,
+    "to": 19
+   },
+   "active_days": [
+    "sun"
+   ]
+  },
+  {
+   "name": "Frog",
+   "level": 5,
+   "regular_xp": 15,
+   "confirmed_reg": true,
+   "golden_xp": 75,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 7,
+   "catch_rate": 82,
+   "active_hours": {
+    "from": 13,
+    "to": 15
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Pale Chub",
+   "level": 6,
+   "regular_xp": 16,
+   "confirmed_reg": true,
+   "golden_xp": 80,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 7,
+   "catch_rate": 82,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Crucian Carp",
+   "level": 8,
+   "regular_xp": 18,
+   "confirmed_reg": true,
+   "golden_xp": 90,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 8,
+   "catch_rate": 81,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Shiner",
+   "level": 10,
+   "regular_xp": 18,
+   "confirmed_reg": true,
+   "golden_xp": 90,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 4,
+   "tokens": 8,
+   "catch_rate": 80,
+   "active_hours": {
+    "from": 16,
+    "to": 20
+   },
+   "active_days": [
+    "tue",
+    "thu"
+   ]
+  },
+  {
+   "name": "Dace",
+   "level": 11,
+   "regular_xp": 21,
+   "confirmed_reg": true,
+   "golden_xp": 105,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 9,
+   "catch_rate": 79,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Chub",
+   "level": 12,
+   "regular_xp": 22,
+   "confirmed_reg": true,
+   "golden_xp": 110,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 9,
+   "catch_rate": 79,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Golden Shiner",
+   "level": 14,
+   "regular_xp": 24,
+   "confirmed_reg": true,
+   "golden_xp": 120,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 78,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Tench",
+   "level": 15,
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 125,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 77,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Roach",
+   "level": 16,
+   "regular_xp": 26,
+   "confirmed_reg": true,
+   "golden_xp": 130,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 77,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Bluegill",
+   "level": 18,
+   "regular_xp": 28,
+   "confirmed_reg": true,
+   "golden_xp": 140,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 11,
+   "catch_rate": 76,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sunfish",
+   "level": 19,
+   "regular_xp": 29,
+   "confirmed_reg": true,
+   "golden_xp": 145,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 11,
+   "catch_rate": 75,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Rudd",
+   "level": "?",
+   "regular_xp": 19,
+   "confirmed_reg": true,
+   "golden_xp": 95,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 8,
+   "catch_rate": 81,
+   "active_hours": {
+    "from": 2,
+    "to": 4
+   },
+   "active_days": [
+    "mon"
+   ]
+  },
+  {
+   "name": "Yellow Perch",
+   "level": 20,
+   "regular_xp": 30,
+   "confirmed_reg": true,
+   "golden_xp": 150,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 12,
+   "catch_rate": 74,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Bream",
+   "level": "?",
+   "regular_xp": 31,
+   "confirmed_reg": true,
+   "golden_xp": 155,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 12,
+   "catch_rate": 73,
+   "active_hours": {
+    "from": 16,
+    "to": 18
+   },
+   "active_days": [
+    "fri"
+   ]
+  },
+  {
+   "name": "Carp",
+   "level": 22,
+   "regular_xp": 32,
+   "confirmed_reg": true,
+   "golden_xp": 160,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 13,
+   "catch_rate": 72,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Bullhead",
+   "level": 23,
+   "regular_xp": 33,
+   "confirmed_reg": true,
+   "golden_xp": 165,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 13,
+   "catch_rate": 71,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Pumpkinseed",
+   "level": 24,
+   "regular_xp": 34,
+   "confirmed_reg": true,
+   "golden_xp": 170,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 14,
+   "catch_rate": 70,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Golden Orfe",
+   "level": 26,
+   "regular_xp": 36,
+   "confirmed_reg": true,
+   "golden_xp": 180,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 15,
+   "catch_rate": 68,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Mud Carp",
+   "level": 27,
+   "regular_xp": 37,
+   "confirmed_reg": true,
+   "golden_xp": 185,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 1,
+   "tokens": 15,
+   "catch_rate": 67,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "White Sucker",
+   "level": 29,
+   "regular_xp": 38,
+   "confirmed_reg": true,
+   "golden_xp": 190,
+   "confirmed_gold": true,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 15,
+   "catch_rate": 66,
+   "active_hours": {
+    "from": 10,
+    "to": 12
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Rosy Red Minnow",
+   "level": "?",
+   "regular_xp": 35,
+   "confirmed_reg": true,
+   "golden_xp": 175,
+   "confirmed_gold": false,
+   "location": "Infobus Park",
+   "rarity": 5,
+   "tokens": 14,
+   "catch_rate": 69,
+   "active_hours": {
+    "from": 6,
+    "to": 10
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Warmouth",
+   "level": 30,
+   "regular_xp": 40,
+   "confirmed_reg": true,
+   "golden_xp": 200,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 18,
+   "catch_rate": 70,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Crappie",
+   "level": 31,
+   "regular_xp": 47,
+   "confirmed_reg": true,
+   "golden_xp": 235,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 19,
+   "catch_rate": 69,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Brook Trout",
+   "level": 35,
+   "regular_xp": 61,
+   "confirmed_reg": true,
+   "golden_xp": 305,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 21,
+   "catch_rate": 67,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Chain Pickerel",
+   "level": 37,
+   "regular_xp": 68,
+   "confirmed_reg": true,
+   "golden_xp": 340,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 22,
+   "catch_rate": 66,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Whitefish",
+   "level": 39,
+   "regular_xp": 75,
+   "confirmed_reg": true,
+   "golden_xp": 375,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 23,
+   "catch_rate": 65,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Catfish",
+   "level": 20,
+   "regular_xp": 75,
+   "golden_xp": 375
+  },
+  {
+   "name": "Tilapia",
+   "level": 43,
+   "regular_xp": 89,
+   "confirmed_reg": true,
+   "golden_xp": 445,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 24,
+   "catch_rate": 63,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Snakehead",
+   "level": 45,
+   "regular_xp": 96,
+   "confirmed_reg": true,
+   "golden_xp": 480,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 25,
+   "catch_rate": 62,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Zander",
+   "level": 47,
+   "regular_xp": 103,
+   "confirmed_reg": true,
+   "golden_xp": 515,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 25,
+   "catch_rate": 61,
+   "active_hours": {
+    "from": 14,
+    "to": 17
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Wels Catfish",
+   "level": 49,
+   "regular_xp": 110,
+   "confirmed_reg": true,
+   "golden_xp": 550,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 26,
+   "catch_rate": 60,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Striped Bass",
+   "level": 49,
+   "regular_xp": 54,
+   "confirmed_reg": true,
+   "golden_xp": 270,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 4,
+   "tokens": 20,
+   "catch_rate": 68,
+   "active_hours": {
+    "from": 8,
+    "to": 11
+   },
+   "active_days": [
+    "tue",
+    "thu"
+   ]
+  },
+  {
+   "name": "Mangrove Snapper",
+   "level": 50,
+   "regular_xp": 82,
+   "confirmed_reg": true,
+   "golden_xp": 410,
+   "confirmed_gold": false,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 23,
+   "catch_rate": 64,
+   "active_hours": {
+    "from": 7,
+    "to": 10
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Trout",
+   "level": 28,
+   "regular_xp": 110,
+   "golden_xp": 550
+  },
+  {
+   "name": "Mackerel",
+   "level": 35,
+   "regular_xp": 120,
+   "golden_xp": 600
+  },
+  {
+   "name": "Pike",
+   "level": 53,
+   "regular_xp": 124,
+   "confirmed_reg": true,
+   "golden_xp": 620,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 28,
+   "catch_rate": 58,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Common Carp",
+   "level": 59,
+   "regular_xp": 145,
+   "confirmed_reg": true,
+   "golden_xp": 725,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 31,
+   "catch_rate": 55,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Asian Arowana",
+   "level": 59,
+   "regular_xp": 131,
+   "confirmed_reg": true,
+   "golden_xp": 655,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 29,
+   "catch_rate": 57,
+   "active_hours": {
+    "from": 15,
+    "to": 18
+   },
+   "active_days": [
+    "fri"
+   ]
+  },
+  {
+   "name": "Snapper",
+   "level": 84,
+   "regular_xp": 425,
+   "confirmed_reg": true,
+   "golden_xp": 2125,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 54,
+   "catch_rate": 38,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sturgeon",
+   "level": 72,
+   "regular_xp": 245,
+   "confirmed_reg": true,
+   "golden_xp": 1225,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 42,
+   "catch_rate": 44,
+   "active_hours": {
+    "from": 8,
+    "to": 11
+   },
+   "active_days": [
+    "tue",
+    "thu"
+   ]
+  },
+  {
+   "name": "Salmon",
+   "level": 74,
+   "regular_xp": 275,
+   "confirmed_reg": true,
+   "golden_xp": 1375,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 44,
+   "catch_rate": 43,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Marlin",
+   "level": 82,
+   "regular_xp": 395,
+   "confirmed_reg": true,
+   "golden_xp": 1975,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 52,
+   "catch_rate": 39,
+   "active_hours": {
+    "from": 10,
+    "to": 13
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Tuna",
+   "level": 76,
+   "regular_xp": 305,
+   "confirmed_reg": true,
+   "golden_xp": 1525,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 46,
+   "catch_rate": 42,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Crawfish",
+   "level": 9,
+   "regular_xp": 25,
+   "golden_xp": 125
+  },
+  {
+   "name": "Largemouth Bass",
+   "level": "70",
+   "regular_xp": 215,
+   "confirmed_reg": true,
+   "golden_xp": 1075,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 40,
+   "catch_rate": 45,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Mudfish",
+   "level": 51,
+   "regular_xp": 117,
+   "confirmed_reg": true,
+   "golden_xp": 585,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 27,
+   "catch_rate": 59,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Swordfish",
+   "level": 80,
+   "regular_xp": 335,
+   "confirmed_reg": true,
+   "golden_xp": 1675,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 48,
+   "catch_rate": 41,
+   "active_hours": {
+    "from": 9,
+    "to": 12
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Anglerfish",
+   "level": 60,
+   "regular_xp": 260,
+   "golden_xp": 1300
+  },
+  {
+   "name": "Marbled Goby",
+   "level": 65,
+   "regular_xp": 166,
+   "confirmed_reg": true,
+   "golden_xp": 830,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 34,
+   "catch_rate": 52,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Redtail Catfish",
+   "level": 63,
+   "regular_xp": 159,
+   "confirmed_reg": true,
+   "golden_xp": 795,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 33,
+   "catch_rate": 53,
+   "active_hours": {
+    "from": 6,
+    "to": 9
+   },
+   "active_days": [
+    "sun"
+   ]
+  },
+  {
+   "name": "Giant Catfish",
+   "level": 65,
+   "regular_xp": 300,
+   "golden_xp": 1500
+  },
+  {
+   "name": "Silver Bream",
+   "level": 67,
+   "regular_xp": 208,
+   "confirmed_reg": true,
+   "golden_xp": 1040,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 2,
+   "tokens": 36,
+   "catch_rate": 46,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Climbing Perch",
+   "level": 67,
+   "regular_xp": 173,
+   "confirmed_reg": true,
+   "golden_xp": 865,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "note": "Probably only appears on Tuesday, Saturdays and Sundays",
+   "rarity": 1,
+   "tokens": 35,
+   "catch_rate": 51,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Rohu",
+   "level": 68,
+   "regular_xp": 201,
+   "confirmed_reg": true,
+   "golden_xp": 1005,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 2,
+   "tokens": 36,
+   "catch_rate": 47,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Australian Bass",
+   "level": 70,
+   "regular_xp": 180,
+   "confirmed_reg": true,
+   "golden_xp": 900,
+   "confirmed_gold": false,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 35,
+   "catch_rate": 50,
+   "active_hours": {
+    "from": 12,
+    "to": 15
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Murray Cod",
+   "level": 70,
+   "regular_xp": 187,
+   "confirmed_reg": true,
+   "golden_xp": 935,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 2,
+   "tokens": 35,
+   "catch_rate": 49,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Barramundi",
+   "level": 70,
+   "regular_xp": 350,
+   "golden_xp": 1750
+  },
+  {
+   "name": "Grass Carp",
+   "level": 57,
+   "regular_xp": 138,
+   "confirmed_reg": true,
+   "golden_xp": 690,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 30,
+   "catch_rate": 56,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Barbel",
+   "level": 61,
+   "regular_xp": 152,
+   "confirmed_reg": true,
+   "golden_xp": 760,
+   "confirmed_gold": true,
+   "location": "Port Hana",
+   "rarity": 1,
+   "tokens": 32,
+   "catch_rate": 54,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Mahi Mahi",
+   "level": 80,
+   "regular_xp": 365,
+   "confirmed_reg": true,
+   "golden_xp": 1825,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 50,
+   "catch_rate": 40,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Catla",
+   "level": "?",
+   "regular_xp": 194,
+   "confirmed_reg": true,
+   "golden_xp": 970,
+   "confirmed_gold": false,
+   "location": "Port Hana",
+   "rarity": 5,
+   "tokens": 36,
+   "catch_rate": 48,
+   "active_hours": {
+    "from": 14,
+    "to": 17
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Amberjack",
+   "level": 86,
+   "regular_xp": 455,
+   "confirmed_reg": true,
+   "golden_xp": 2275,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 56,
+   "catch_rate": 37,
+   "active_hours": {
+    "from": 12,
+    "to": 15
+   },
+   "active_days": [
+    "tue",
+    "thu"
+   ]
+  },
+  {
+   "name": "Grouper",
+   "level": 88,
+   "regular_xp": 485,
+   "confirmed_reg": true,
+   "golden_xp": 2425,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 58,
+   "catch_rate": 36,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Shark",
+   "level": 94,
+   "regular_xp": 575,
+   "confirmed_reg": true,
+   "golden_xp": 2875,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 64,
+   "catch_rate": 33,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Flounder",
+   "level": 90,
+   "regular_xp": 515,
+   "confirmed_reg": true,
+   "golden_xp": 2575,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 60,
+   "catch_rate": 35,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Colossal Pike",
+   "level": 85,
+   "regular_xp": 550,
+   "golden_xp": 2750
+  },
+  {
+   "name": "Legendary Salmon",
+   "level": 90,
+   "regular_xp": 600,
+   "golden_xp": 3000
+  },
+  {
+   "name": "Dragonfish",
+   "level": 95,
+   "regular_xp": 600,
+   "golden_xp": 3000
+  },
+  {
+   "name": "Halibut",
+   "level": 92,
+   "regular_xp": 545,
+   "confirmed_reg": true,
+   "golden_xp": 2725,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 62,
+   "catch_rate": 34,
+   "active_hours": {
+    "from": 8,
+    "to": 11
+   },
+   "active_days": [
+    "sun"
+   ]
+  },
+  {
+   "name": "Eel",
+   "level": 96,
+   "regular_xp": 605,
+   "confirmed_reg": true,
+   "golden_xp": 3025,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 66,
+   "catch_rate": 32,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Barracuda",
+   "level": 97,
+   "regular_xp": 695,
+   "confirmed_reg": true,
+   "golden_xp": 3475,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 72,
+   "catch_rate": 29,
+   "active_hours": {
+    "from": 9,
+    "to": 12
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Tilefish",
+   "level": 98,
+   "regular_xp": 635,
+   "confirmed_reg": true,
+   "golden_xp": 3175,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 68,
+   "catch_rate": 31,
+   "active_hours": {
+    "from": 7,
+    "to": 10
+   },
+   "active_days": [
+    "fri"
+   ]
+  },
+  {
+   "name": "King Mackerel",
+   "level": 98,
+   "regular_xp": 725,
+   "confirmed_reg": true,
+   "golden_xp": 3625,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 74,
+   "catch_rate": 28,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Leviathan",
+   "level": 99,
+   "regular_xp": 650,
+   "golden_xp": 3250
+  },
+  {
+   "name": "Spotted Eagle Ray",
+   "level": 99,
+   "regular_xp": 785,
+   "confirmed_reg": true,
+   "golden_xp": 3925,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 75,
+   "catch_rate": 25,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sockeye Salmon",
+   "level": 99,
+   "regular_xp": 665,
+   "confirmed_reg": true,
+   "golden_xp": 3325,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 2,
+   "tokens": 70,
+   "catch_rate": 30,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Blacktip Shark",
+   "level": 99,
+   "regular_xp": 755,
+   "confirmed_reg": true,
+   "golden_xp": 3775,
+   "confirmed_gold": true,
+   "location": "Snouthill Pier",
+   "rarity": 5,
+   "tokens": 75,
+   "catch_rate": 27,
+   "active_hours": {
+    "from": 10,
+    "to": 13
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Arctic Tench",
+   "level": "?",
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 125,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 77,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Mahi Mahi",
+   "level": "?",
+   "regular_xp": 365,
+   "confirmed_reg": true,
+   "golden_xp": 1825,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 50,
+   "catch_rate": 40,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Zander",
+   "level": "?",
+   "regular_xp": 103,
+   "confirmed_reg": true,
+   "golden_xp": 515,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 25,
+   "catch_rate": 61,
+   "active_hours": {
+    "from": 14,
+    "to": 17
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Arowana",
+   "level": "?",
+   "regular_xp": 131,
+   "confirmed_reg": true,
+   "golden_xp": 655,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 29,
+   "catch_rate": 57,
+   "active_hours": {
+    "from": 15,
+    "to": 18
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Redtail",
+   "level": "?",
+   "regular_xp": 159,
+   "confirmed_reg": true,
+   "golden_xp": 795,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 33,
+   "catch_rate": 53,
+   "active_hours": {
+    "from": 6,
+    "to": 9
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Salmon",
+   "level": "?",
+   "regular_xp": 275,
+   "confirmed_reg": true,
+   "golden_xp": 1375,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 44,
+   "catch_rate": 43,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Pale Chub",
+   "level": "?",
+   "regular_xp": 16,
+   "confirmed_reg": true,
+   "golden_xp": 80,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 7,
+   "catch_rate": 82,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Sunfish",
+   "level": "?",
+   "regular_xp": 29,
+   "confirmed_reg": true,
+   "golden_xp": 145,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 11,
+   "catch_rate": 75,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Blacktip",
+   "level": "?",
+   "regular_xp": 755,
+   "confirmed_reg": true,
+   "golden_xp": 3775,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 75,
+   "catch_rate": 27,
+   "active_hours": {
+    "from": 10,
+    "to": 13
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Arctic Mackerel",
+   "level": "?",
+   "regular_xp": 725,
+   "confirmed_reg": true,
+   "golden_xp": 3625,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 74,
+   "catch_rate": 28,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "event": "arcticdawn"
+  },
+  {
+   "name": "Top Tilapia",
+   "level": "?",
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 125,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 3,
+   "tokens": 20,
+   "catch_rate": 80,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Muddy Mudfish",
+   "level": "?",
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 125,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 3,
+   "tokens": 20,
+   "catch_rate": 80,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Champion Carp",
+   "level": "?",
+   "regular_xp": 15,
+   "confirmed_reg": true,
+   "golden_xp": 75,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 2,
+   "tokens": 10,
+   "catch_rate": 90,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Master Marlin",
+   "level": "?",
+   "regular_xp": 75,
+   "confirmed_reg": true,
+   "golden_xp": 375,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 5,
+   "tokens": 75,
+   "catch_rate": 50,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Derby Murray Cod",
+   "level": "?",
+   "regular_xp": 40,
+   "confirmed_reg": true,
+   "golden_xp": 200,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 4,
+   "tokens": 40,
+   "catch_rate": 70,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Turbo Tuna",
+   "level": "?",
+   "regular_xp": 40,
+   "confirmed_reg": true,
+   "golden_xp": 200,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 4,
+   "tokens": 40,
+   "catch_rate": 70,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Crucian Champ",
+   "level": "?",
+   "regular_xp": 10,
+   "confirmed_reg": true,
+   "golden_xp": 50,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 1,
+   "tokens": 5,
+   "catch_rate": 95,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Derby Blacktip Shark",
+   "level": "?",
+   "regular_xp": 75,
+   "confirmed_reg": true,
+   "golden_xp": 375,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 5,
+   "tokens": 75,
+   "catch_rate": 50,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Rapid Rudd",
+   "level": "?",
+   "regular_xp": 10,
+   "confirmed_reg": true,
+   "golden_xp": 50,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 1,
+   "tokens": 5,
+   "catch_rate": 95,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Turbo Tench",
+   "level": "?",
+   "regular_xp": 15,
+   "confirmed_reg": true,
+   "golden_xp": 75,
+   "confirmed_gold": false,
+   "location": "All locations",
+   "rarity": 2,
+   "tokens": 10,
+   "catch_rate": 90,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Snorkatla",
+   "level": "?",
+   "regular_xp": 194,
+   "confirmed_reg": true,
+   "golden_xp": 970,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 5,
+   "tokens": 36,
+   "catch_rate": 12,
+   "active_hours": {
+    "from": 14,
+    "to": 17
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Floatie Pickerel",
+   "level": "?",
+   "regular_xp": 68,
+   "confirmed_reg": true,
+   "golden_xp": 340,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 5,
+   "tokens": 22,
+   "catch_rate": 18,
+   "active_hours": {
+    "from": 20,
+    "to": 22
+   },
+   "active_days": [
+    "mon"
+   ]
+  },
+  {
+   "name": "Sandy Crab",
+   "level": "?",
+   "regular_xp": 16,
+   "confirmed_reg": true,
+   "golden_xp": 80,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 7,
+   "catch_rate": 82,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Crucian Carp",
+   "level": "?",
+   "regular_xp": 18,
+   "confirmed_reg": true,
+   "golden_xp": 90,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 8,
+   "catch_rate": 81,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Froggles",
+   "level": "?",
+   "regular_xp": 15,
+   "confirmed_reg": true,
+   "golden_xp": 75,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 5,
+   "tokens": 7,
+   "catch_rate": 22,
+   "active_hours": {
+    "from": 13,
+    "to": 15
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Sandy Golden Orfe",
+   "level": "?",
+   "regular_xp": 36,
+   "confirmed_reg": true,
+   "golden_xp": 180,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 15,
+   "catch_rate": 68,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Grouper",
+   "level": "?",
+   "regular_xp": 485,
+   "confirmed_reg": true,
+   "golden_xp": 2425,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 58,
+   "catch_rate": 36,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Halibut",
+   "level": "?",
+   "regular_xp": 545,
+   "confirmed_reg": true,
+   "golden_xp": 2725,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 62,
+   "catch_rate": 34,
+   "active_hours": {
+    "from": 8,
+    "to": 11
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Shark",
+   "level": "?",
+   "regular_xp": 575,
+   "confirmed_reg": true,
+   "golden_xp": 2875,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 64,
+   "catch_rate": 33,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Tench",
+   "level": "?",
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 125,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 77,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Mangrove Snapper",
+   "level": "?",
+   "regular_xp": 82,
+   "confirmed_reg": true,
+   "golden_xp": 410,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 3,
+   "tokens": 23,
+   "catch_rate": 64,
+   "active_hours": {
+    "from": 7,
+    "to": 10
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sandy Largemouth Bass",
+   "level": "?",
+   "regular_xp": 215,
+   "confirmed_reg": true,
+   "golden_xp": 1075,
+   "confirmed_gold": false,
+   "location": "Guest Room",
+   "rarity": 2,
+   "tokens": 40,
+   "catch_rate": 45,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Pumpkinseed",
+   "level": "?",
+   "regular_xp": 34,
+   "confirmed_reg": true,
+   "golden_xp": 170,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 1,
+   "tokens": 14,
+   "catch_rate": 70,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Chub",
+   "level": "?",
+   "regular_xp": 22,
+   "confirmed_reg": true,
+   "golden_xp": 110,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 1,
+   "tokens": 9,
+   "catch_rate": 79,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Crappie",
+   "level": "?",
+   "regular_xp": 47,
+   "confirmed_reg": true,
+   "golden_xp": 235,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 1,
+   "tokens": 19,
+   "catch_rate": 69,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Tadpole",
+   "level": "?",
+   "regular_xp": 11,
+   "confirmed_reg": true,
+   "golden_xp": 55,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 1,
+   "tokens": 5,
+   "catch_rate": 84,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Brook Trout",
+   "level": "?",
+   "regular_xp": 61,
+   "confirmed_reg": true,
+   "golden_xp": 305,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 1,
+   "tokens": 21,
+   "catch_rate": 67,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Barracuda",
+   "level": "?",
+   "regular_xp": 695,
+   "confirmed_reg": true,
+   "golden_xp": 3475,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 5,
+   "tokens": 72,
+   "catch_rate": 29,
+   "active_hours": {
+    "from": 9,
+    "to": 12
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Deepgrove Mangrove Snapper",
+   "level": "?",
+   "regular_xp": 82,
+   "confirmed_reg": true,
+   "golden_xp": 410,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 5,
+   "tokens": 82,
+   "catch_rate": 64,
+   "active_hours": {
+    "from": 7,
+    "to": 10
+   },
+   "active_days": [
+    "wed"
+   ]
+  },
+  {
+   "name": "Deepgrove Marlin",
+   "level": "?",
+   "regular_xp": 395,
+   "confirmed_reg": true,
+   "golden_xp": 1975,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 5,
+   "tokens": 52,
+   "catch_rate": 39,
+   "active_hours": {
+    "from": 10,
+    "to": 13
+   },
+   "active_days": [
+    "sat"
+   ]
+  },
+  {
+   "name": "Deepgrove Redtail Catfish",
+   "level": "?",
+   "regular_xp": 159,
+   "confirmed_reg": true,
+   "golden_xp": 795,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 5,
+   "tokens": 33,
+   "catch_rate": 53,
+   "active_hours": {
+    "from": 6,
+    "to": 9
+   },
+   "active_days": [
+    "sun"
+   ]
+  },
+  {
+   "name": "Deepgrove Sturgeon",
+   "level": "?",
+   "regular_xp": 245,
+   "confirmed_reg": true,
+   "golden_xp": 1225,
+   "confirmed_gold": false,
+   "location": "Deepgrove Hole",
+   "rarity": 5,
+   "tokens": 42,
+   "catch_rate": 44,
+   "active_hours": {
+    "from": 8,
+    "to": 11
+   },
+   "active_days": [
+    "tue",
+    "thu"
+   ]
+  },
+  {
+   "name": "Mahi Marrow",
+   "level": "?",
+   "regular_xp": 365,
+   "confirmed_reg": true,
+   "golden_xp": 1825,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 2,
+   "tokens": 50,
+   "catch_rate": 40,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Sludgefin Shark",
+   "level": "?",
+   "regular_xp": 575,
+   "confirmed_reg": true,
+   "golden_xp": 2875,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 2,
+   "tokens": 64,
+   "catch_rate": 33,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Arobona",
+   "level": "?",
+   "regular_xp": 131,
+   "confirmed_reg": true,
+   "golden_xp": 655,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 3,
+   "tokens": 29,
+   "catch_rate": 57,
+   "active_hours": {
+    "from": 15,
+    "to": 18
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Soakeye Salmon",
+   "level": "?",
+   "regular_xp": 665,
+   "confirmed_reg": true,
+   "golden_xp": 3325,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 2,
+   "tokens": 70,
+   "catch_rate": 30,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Largemush Bass",
+   "level": "?",
+   "regular_xp": 215,
+   "confirmed_reg": true,
+   "golden_xp": 1075,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 2,
+   "tokens": 40,
+   "catch_rate": 45,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Glukkarp",
+   "level": "?",
+   "regular_xp": 18,
+   "confirmed_reg": true,
+   "golden_xp": 90,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 1,
+   "tokens": 8,
+   "catch_rate": 81,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Oozeel",
+   "level": "?",
+   "regular_xp": 245,
+   "confirmed_reg": true,
+   "golden_xp": 1225,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 2,
+   "tokens": 42,
+   "catch_rate": 44,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Yellow Perish",
+   "level": "?",
+   "regular_xp": 16,
+   "confirmed_reg": true,
+   "golden_xp": 80,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 1,
+   "tokens": 7,
+   "catch_rate": 82,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Crumbling Perch",
+   "level": "?",
+   "regular_xp": 25,
+   "confirmed_reg": true,
+   "golden_xp": 80,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 1,
+   "tokens": 10,
+   "catch_rate": 77,
+   "active_hours": {
+    "from": 0,
+    "to": 24
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  {
+   "name": "Mangrave Snapper",
+   "level": "?",
+   "regular_xp": 82,
+   "confirmed_reg": true,
+   "golden_xp": 410,
+   "confirmed_gold": false,
+   "location": "Glukko Hole",
+   "rarity": 3,
+   "tokens": 23,
+   "catch_rate": 64,
+   "active_hours": {
+    "from": 7,
+    "to": 10
+   },
+   "active_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  }
+ ]
+}

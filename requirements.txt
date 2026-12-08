@@ -1,7 +1,8 @@
 opencv-python
 numpy
-pyautogui
-mss
-keyboard
-pywin32
-PyGetWindow
+mss; sys_platform == "win32"
+pyautogui; sys_platform == "win32"
+keyboard; sys_platform == "win32"
+pywin32; sys_platform == "win32"
+PyGetWindow; sys_platform == "win32"
+python-xlib; sys_platform == "linux"
