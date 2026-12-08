@@ -364,6 +364,15 @@ while True:
             last_close = time.time()
             continue
 
+    # janela "Participe de um jogo grátis" (abre se um clique cai no ícone de jogos): fecha no X
+    if not in_minigame and time.time() - last_close > 2:
+        games = find_ui(frame, "jogos")
+        if games:
+            print("Fechando a janela de jogos")
+            game.click(games[0] + 271, games[1] + 4)
+            last_close = time.time()
+            continue
+
     # "Conexão perdida" (hotel fora do ar, ex.: manutenção): "Entrar de novo" a cada RETRY_LOST s, sem pescar
     if find_ui(frame, "conexao_perdida"):
         again = find_ui(frame, "entrar_de_novo")

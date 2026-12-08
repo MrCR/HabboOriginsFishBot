@@ -71,6 +71,7 @@ def _floor_near(frame, x, y, avoid=None):
 
 
 holding = False  # bola na mão
+last_ok = None  # último lugar confirmado pelo painel (clicar de novo nele não muda o painel)
 not_target = {}  # (x//20, y//20) -> quando o painel disse que não era monte/boneco
 SKIP_FOR = 60    # s sem passar o mouse de novo nessas manchas (barco, decoração)
 
@@ -82,8 +83,8 @@ def _grab(game):
 
 def step(game, frame):
     """Uma jogada do evento. Bloqueia alguns segundos."""
-    global holding
-    tile = danger_tile(frame)
+    global holding, last_ok
+    tile = holding and danger_tile(frame)  # sem bola na mão a bolada só atordoa: não vale perder tempo desviando
     if tile:
         dest = _floor_near(frame, tile[0], tile[1], avoid=tile)
         if dest:
@@ -100,12 +101,17 @@ def step(game, frame):
         key = (x // 20, y // 20, want)
         if time.time() - not_target.get(key, 0) < SKIP_FOR:
             continue
+        before = _grab(game)[370:, 780:]
         game.click(x, y)  # o painel de informação mostra o item selecionado (clique), não o do mouse em cima
         time.sleep(HOVER_WAIT)
-        if not find(_grab(game), want, 0.8):
+        after = _grab(game)
+        if key != last_ok and cv2.absdiff(before, after[370:, 780:]).max() < 40:
+            continue  # painel não mudou (clique caiu no chão/num usuário): o nome nele é de um clique antigo
+        if not find(after, want, 0.8):
             not_target[key] = time.time()
             continue
-        stand = _floor_near(frame, x, bottom - TILE[1] // 2)
+        last_ok = key
+        stand = not holding and _floor_near(frame, x, bottom - TILE[1] // 2)  # arremesso vale de qualquer lugar
         if stand:
             game.click(*stand)
             time.sleep(WALK_TIME)

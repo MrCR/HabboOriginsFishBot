@@ -82,11 +82,25 @@ def find_minigame(frame):
     }
 
 
-def key_for(state):
-    """Qual tecla apertar para trazer o ponteiro de volta ao meio (ou None)."""
-    if state["offset"] > DEAD_ZONE:
+LOOKAHEAD = 0.4   # s à frente: o ponteiro tem inércia e passava do centro com a tecla ainda apertada
+VEL_WINDOW = 0.3  # s de histórico para medir a velocidade
+_history = []     # (t, ângulo)
+
+
+def key_for(state, now=None):
+    """Qual tecla apertar para trazer o ponteiro de volta ao meio (ou None), pelo ângulo previsto."""
+    import time
+    now = time.time() if now is None else now
+    _history.append((now, state["offset"]))
+    while _history and now - _history[0][0] > 1:
+        _history.pop(0)
+    old = [h for h in _history if now - h[0] >= VEL_WINDOW]
+    t0, o0 = old[-1] if old else _history[0]
+    vel = (state["offset"] - o0) / (now - t0) if now > t0 else 0.0
+    predicted = state["offset"] + vel * LOOKAHEAD
+    if predicted > DEAD_ZONE:
         return KEY_LEFT
-    if state["offset"] < -DEAD_ZONE:
+    if predicted < -DEAD_ZONE:
         return KEY_RIGHT
     return None
 
