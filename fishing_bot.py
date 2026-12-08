@@ -30,7 +30,8 @@ FISH_LOST_AFTER = 6   # s sem ver o peixe perto do alvo = desistiu dele
 MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
 BOBBER_RADIUS = 70    # px do alvo onde a nossa boia cai ao lançar
-BOBBER_GONE_AFTER = 3 # s sem ver a nossa boia = pesca terminou
+BOBBER_GONE_AFTER = 5 # s sem ver a nossa boia (nem o balão de pescando) = pesca terminou
+BOBBER_TRACK_R = 30   # px que a boia anda entre leituras (cai em arco e assenta mais adiante)
 AVATAR_MASK_R = 80        # px em volta do boneco sem procurar peixe: a sombra dele na beira do píer,
                           # a linha e o peixe pendurado na vara parecem sombra de peixe
 
@@ -617,11 +618,18 @@ while True:
 
     elif state == "FISHING":
 
-        near_mine = [b for b in find_bobbers(frame) if dist(b, my_bobber) < 10]  # a boia balança um pouco
+        near_mine = [b for b in find_bobbers(frame) if dist(b, my_bobber) < BOBBER_TRACK_R]
 
-        if near_mine:
+        # balão de "pescando" em cima do boneco, logo acima da boia: ainda pescando mesmo sem ver a boia
+        bx, by = my_bobber
+        area = frame[max(0, by - 150):max(0, by + 10), max(0, bx - 90):bx + 90]
+        bubble = (area.shape[0] >= FISHING_BUBBLE.shape[0] and area.shape[1] >= FISHING_BUBBLE.shape[1] and
+                  cv2.minMaxLoc(cv2.matchTemplate(area, FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))[1] >= 0.8)
 
-            my_bobber = nearest(near_mine, my_bobber)
+        if near_mine or bubble:
+
+            if near_mine:
+                my_bobber = nearest(near_mine, my_bobber)
             bobber_seen = time.time()
 
             if debug_mode:
