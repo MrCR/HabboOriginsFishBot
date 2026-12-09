@@ -34,7 +34,10 @@ def candidates(frame):
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))  # o boneco é pontilhado
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))   # tira os flocos
     mask[370:, 780:] = 0  # painel de informação (canto inferior direito)
-    mask[:60, :60] = 0    # ícone do evento
+    mask[:65, :200] = 0   # ícones dos eventos (clicar leva para o quarto do evento, fora daqui)
+    card = find(frame, "neve_icone", 0.8)
+    if card and card[0] > 600:  # cartão "Blizzard Flurry!" no canto direito (tem botão "Ir")
+        mask[:card[1] + 120, card[0] - 40:] = 0
     found = [(int(c[0]), int(c[1]), int(st[1] + st[3]), int(st[4])) for st, c in _blobs(mask, 80)]
     return sorted(found, key=lambda b: -b[3])
 
@@ -73,7 +76,7 @@ def _floor_near(frame, x, y, avoid=None):
 holding = False  # bola na mão
 last_ok = None  # último lugar confirmado pelo painel (clicar de novo nele não muda o painel)
 not_target = {}  # (x//20, y//20) -> quando o painel disse que não era monte/boneco
-SKIP_FOR = 60    # s sem passar o mouse de novo nessas manchas (barco, decoração)
+SKIP_FOR = 300    # s sem passar o mouse de novo nessas manchas (barco, decoração)
 
 
 def _grab(game):
@@ -105,9 +108,8 @@ def step(game, frame):
         game.click(x, y)  # o painel de informação mostra o item selecionado (clique), não o do mouse em cima
         time.sleep(HOVER_WAIT)
         after = _grab(game)
-        if key != last_ok and cv2.absdiff(before, after[370:, 780:]).max() < 40:
-            continue  # painel não mudou (clique caiu no chão/num usuário): o nome nele é de um clique antigo
-        if not find(after, want, 0.8):
+        # painel não mudou (clique caiu no chão/num usuário/bot do derby): o nome nele é de um clique antigo
+        if (key != last_ok and cv2.absdiff(before, after[370:, 780:]).max() < 40) or not find(after, want, 0.8):
             not_target[key] = time.time()
             continue
         last_ok = key

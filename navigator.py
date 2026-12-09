@@ -11,6 +11,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAV_ICON = (720, 513)   # botão do navegador na barra inferior
+HOTEL_NAV_ICON = (523, 505)  # o mesmo botão na tela do hotel (fora de quarto)
 SCROLL_CLICKS = 3       # cliques na seta por tentativa (o jogo rola enquanto segura; cada clique desce um pouco)
 MAX_SCROLLS = 15
 LIST_BOTTOM = 370      # y onde termina a lista do navegador (abaixo fica a prévia do quarto)
@@ -88,10 +89,10 @@ def _nav_open(frame):
 
 
 def _open_nav(game):
-    for _ in range(2):
+    for icon in (NAV_ICON, HOTEL_NAV_ICON):
         if _nav_open(_grab(game)):
             return True
-        game.click(*NAV_ICON)
+        game.click(*icon)
         for _ in range(6):
             time.sleep(0.5)
             if _nav_open(_grab(game)):
@@ -112,6 +113,9 @@ def navigate(game, room, detect_room, timeout=20):
     for step in ROUTES[room]:
         name, dx = step if isinstance(step, tuple) else (step, 0)
         pos = _seek(game, name)
+        if pos is None:
+            time.sleep(2)  # com o jogo lento a lista demora a abrir depois do clique anterior
+            pos = _seek(game, name)
         if pos is None:
             print(f"Navegador: não achei '{name}'")
             return False

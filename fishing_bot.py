@@ -30,8 +30,15 @@ RECLICK_EVERY = 4     # s entre cliques no peixe enquanto anda até ele
 FISH_LOST_AFTER = 6   # s sem ver o peixe perto do alvo = desistiu dele
 MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
-BOBBER_RADIUS = 70    # px do alvo onde a nossa boia cai ao lançar
+BOBBER_RADIUS = 45    # px do último clique onde a nossa boia cai (95% das vezes a até 40 px)
 BOBBER_GONE_AFTER = 5 # s sem ver a nossa boia (nem o balão de pescando) = pesca terminou
+BOBBER_MEMORY = 60    # s que uma boia vista continua contando como de outro jogador
+WALK_FIRST_DIST = 120 # px: boneco mais longe que isso do peixe anda até perto antes de clicar
+WALK_NEAR_WAIT = 2.5  # s andando até o chão do lado do peixe
+STUCK_AFTER = 10      # s clicando sem lançar: anda até perto de novo
+FLOOR_LOW = np.array([8, 120, 80])    # HSV da madeira do píer
+FLOOR_HIGH = np.array([20, 200, 200])
+SCENE_BOTTOM = 480    # y da barra de baixo
 MIN_CAST_TIME = 1.0   # s mínimos do 1º clique até a nossa boia cair (andar + lançar)
 BOBBER_TRACK_R = 30   # px que a boia anda entre leituras (cai em arco e assenta mais adiante)
 AVATAR_MASK_R = 80        # px em volta do boneco sem procurar peixe: a sombra dele na beira do píer,
@@ -41,6 +48,10 @@ KEY_INTERVAL = 0.08   # s mínimos entre teclas no minigame
 
 WALK_TIME = 8         # s para o boneco chegar no ponto de espera ao entrar no quarto
 AUTO_ROOM = "--auto-room" in sys.argv
+NAV_LEFT_OPEN = 15    # s com o navegador aberto sem o bot estar navegando = esquecido, fecha
+SNOW_EVENT = False    # jogar o evento da neve (erra muito pegar a bola; vale mais seguir pescando)
+HOTEL_VIEW_SCORE = 0.3 # score do reconhecimento abaixo disso = tela do hotel (fora de quarto)
+ROOM_LOST_AFTER = 30  # s sem reconhecer o quarto = está fora dele (tela do hotel depois de reconectar)
 AUTO_ROOM_EVERY = 600 # s entre checagens do melhor quarto para os peixes que faltam
 
 CAPTURE_AFTER_CATCH = 6  # s de telas salvas em captures/ quando a linha sai da água (balão "Você pegou...")
@@ -71,6 +82,9 @@ search_start_time = time.time()
 
 last_room_check = 0
 last_room_seen = 0
+last_room = None  # último quarto reconhecido, para voltar depois de cair
+room_unknown_since = None
+nav_open_since = None
 room_pending = None
 recent_bubbles = {}  # texto -> quando foi visto (o balão sobe por vários segundos)
 capture_until = 0
@@ -172,6 +186,22 @@ def find_bobbers(frame):
     return [(int(x) + 1, int(y)) for y, x in zip(ys, xs)]
 
 
+bobber_memory = {}  # posição -> quando foi vista: as boias de outros jogadores piscam no detector
+
+
+def remember_bobbers(bobbers):
+    now = time.time()
+    for b in bobbers:
+        bobber_memory[b] = now
+    for b in [b for b, t in bobber_memory.items() if now - t > BOBBER_MEMORY]:
+        del bobber_memory[b]
+    return bobbers
+
+
+def seen_bobber(b):
+    return any(dist(b, p) <= 10 for p in bobber_memory)
+
+
 def dist(a, b):
     return ((a[0] - b[0])**2 + (a[1] - b[1])**2) ** 0.5
 
@@ -270,6 +300,32 @@ def nearest(points, ref):
     return min(points, key=lambda p: (p[0] - ref[0])**2 + (p[1] - ref[1])**2)
 
 
+def floor_near(frame, pos, r=90):
+    """Ponto de chão (não água, longe das bordas finas) mais perto de pos, ou None."""
+    x, y = pos
+    x0, y0 = max(0, x - r), max(0, y - r)
+    hsv = cv2.cvtColor(frame[y0:min(y + r, SCENE_BOTTOM), x0:x + r], cv2.COLOR_BGR2HSV)
+    # madeira do píer / chão de terra (as duas cores das tábuas têm o mesmo tom); fecha as frestas entre tábuas
+    land = cv2.morphologyEx(cv2.inRange(hsv, FLOOR_LOW, FLOOR_HIGH), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    land = cv2.erode(land, np.ones((7, 7), np.uint8))  # tira postes, beiradas e gente com roupa marrom
+    ys, xs = np.nonzero(land)
+    if not len(xs):
+        return None
+    i = np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2)
+    return int(xs[i] + x0), int(ys[i] + y0)
+
+
+def walk_near(frame, pos):
+    """Anda até o chão ao lado do peixe antes de clicar nele (de longe o clique na água às vezes não lança)."""
+    global avatar_pos
+    floor = floor_near(frame, pos)
+    if floor:
+        print("Andando até perto do peixe, em", floor)
+        game.click(*floor)
+        time.sleep(WALK_NEAR_WAIT)
+        avatar_pos = floor
+
+
 def click_lake(cx,cy):
 
     game.click(cx, cy)
@@ -293,7 +349,17 @@ while True:
     # percebe troca de quarto feita na mão (navegador): mesmo quarto novo 2x seguidas, ignorando "não sei"
     if time.time() - last_room_seen > 5 and not in_minigame and not in_kraken:
         last_room_seen = time.time()
-        seen, _ = detect_room(frame)
+        seen, room_score = detect_room(frame)
+        # depois de cair e reconectar o jogo volta na tela do hotel: sem quarto conhecido por um tempo, volta.
+        # a tela do hotel dá score ~0.1; dentro do quarto com algo na frente fica ~0.45
+        if seen or room_score >= HOTEL_VIEW_SCORE:
+            last_room, room_unknown_since = seen or last_room, None
+        elif room_unknown_since is None:
+            room_unknown_since = time.time()
+        elif time.time() - room_unknown_since > ROOM_LOST_AFTER and ROOM_NAME:
+            print("Fora do quarto (caiu e reconectou?)")
+            update_room(frame)
+            last_room_check = 0
         if seen and seen != ROOM_NAME:
             if room_pending == seen:
                 update_room(frame)
@@ -365,9 +431,22 @@ while True:
             last_close = time.time()
             continue
 
+    # navegador esquecido aberto cobre o quarto (e o reconhecimento acha que saiu): fecha depois de NAV_LEFT_OPEN s
+    tab = find_ui(frame, "tab_publicos") or find_ui(frame, "tab_hospedes")
+    if not tab:
+        nav_open_since = None
+    elif nav_open_since is None:
+        nav_open_since = time.time()
+    elif time.time() - nav_open_since > NAV_LEFT_OPEN:
+        print("Fechando o navegador esquecido aberto")
+        game.click(924, 32)
+        nav_open_since = None
+        room_unknown_since = None
+        continue
+
     # janelas que abrem quando um clique cai no ícone de jogos ou no bot da loja do derby: fecha no X
     if not in_minigame and time.time() - last_close > 2:
-        for name, dx, dy in (("jogos", 271, 4), ("derby_store", 155, 2)):
+        for name, dx, dy in (("jogos", 271, 4), ("derby_store", 155, 2), ("porta_moeda", 112, 2)):
             win = find_ui(frame, name)
             if win:
                 print(f"Fechando a janela {name}")
@@ -390,6 +469,12 @@ while True:
     # caiu a conexão: OK no aviso, "Entrar" da Steam (conta vinculada, sem senha) e fecha o quadro de avisos
     if not in_minigame and time.time() - last_close > 2:
         ok = find_ui(frame, "desconectado") and find_ui(frame, "ok_desconectado")
+        server = not ok and find_ui(frame, "enter_hotel")  # jogo reaberto: escolha de servidor (já vem marcado)
+        if server:
+            print("Escolhendo o servidor: Enter Hotel")
+            game.click(*server)
+            time.sleep(10)
+            continue
         login = not ok and find_ui(frame, "steam_entrar")
         if login and time.time() - last_retry < RETRY_LOGIN:
             time.sleep(1)  # tela de login com o hotel em manutenção: espera para tentar de novo, sem pescar
@@ -433,15 +518,18 @@ while True:
             continue
 
     # troca para o quarto com mais peixes faltando agora (só entre uma pesca e outra)
-    if AUTO_ROOM and state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - last_room_check > AUTO_ROOM_EVERY:
+    if state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - last_room_check > AUTO_ROOM_EVERY \
+            and (AUTO_ROOM or not ROOM_NAME):
         last_room_check = time.time()
-        best = best_room(SITE_ROOMS)
+        best = (AUTO_ROOM and best_room(SITE_ROOMS)) or (None if ROOM_NAME else last_room)
         if best and best != ROOM_NAME:
-            print(f"Melhor quarto agora: {best}, indo pelo navegador")
+            print(f"{'Melhor quarto agora' if AUTO_ROOM else 'Voltando para'}: {best}, indo pelo navegador")
             if navigate(game, best, detect_room):
                 frame = game.grab(0, 0, w, h)
                 update_room(frame)
                 search_start_time = time.time()
+            else:
+                last_room_check = time.time() - AUTO_ROOM_EVERY + 30  # falhou (jogo lento?): tenta de novo em 30 s
 
 
     # ---------------- EVENTO DO KRAKEN ----------------
@@ -460,6 +548,11 @@ while True:
         elif pull != "hold" and space_down:
             game.key_up("space")
             space_down = False
+        join = find_ui(frame, "kraken_entrar")
+        if join and time.time() - last_throw > 3:
+            print("Entrando no evento do Kraken")
+            game.click(*join)
+            last_throw = time.time()
         if pull is None:
             eye = weak_spot(frame)
             if eye and time.time() - last_throw > 1:
@@ -543,7 +636,7 @@ while True:
     # ---------------- EVENTO DA NEVE ----------------
     # a neve atrapalha a pesca: joga o evento (monte -> bola -> boneco) até o contador sumir
 
-    elif snow.event_active(frame):
+    elif SNOW_EVENT and snow.event_active(frame) and not find_ui(frame, "frenesi_icone", 0.8):  # frenesi vale mais
 
         if not in_snow:
             print("Evento da neve! Jogando bola no boneco em vez de pescar")
@@ -616,13 +709,13 @@ while True:
 
 
         fishes = detect_fish(frame)
+        others = remember_bobbers(find_bobbers(frame))
 
         if fishes and avatar_pos:
             fishes = [f for f in fishes if dist(f, avatar_pos) > AVATAR_MASK_R]
 
         if fishes:
             # respingo/linha de outro jogador mexe a água igual a peixe: ignora o que está em cima de uma boia
-            others = find_bobbers(frame)
             fishes = [f for f in fishes if all(dist(f, b) > BOBBER_TRACK_R for b in others)]
 
         if fishes:
@@ -632,10 +725,10 @@ while True:
 
             print("Peixe detectado em", target_pos, "- clicando")
 
-            # boias que já estão na água (de outros jogadores): a nossa vai ser uma nova
-            old_bobbers = find_bobbers(frame)
-
+            if not avatar_pos or dist(avatar_pos, target_pos) > WALK_FIRST_DIST:
+                walk_near(frame, target_pos)
             click_lake(*target_pos)
+            click_pos = target_pos
 
             state = "MOVING"
 
@@ -661,11 +754,13 @@ while True:
             target_pos = nearest(fishes, target_pos)
             last_seen = now
 
-        # a nossa boia só cai depois de andar e lançar: uma que surge logo após o 1º clique é de outro jogador
-        if now - move_time <= MIN_CAST_TIME:
-            old_bobbers = old_bobbers + find_bobbers(frame)
-        mine = [b for b in find_bobbers(frame)
-                if dist(b, target_pos) < BOBBER_RADIUS and all(dist(b, o) > 6 for o in old_bobbers)]
+        # a nossa é uma boia nova perto do clique; as já vistas (mesmo piscando) são de outros jogadores,
+        # e a que surge logo após o 1º clique também (a nossa só cai depois de andar e lançar)
+        bobbers = find_bobbers(frame)
+        mine = [] if now - move_time <= MIN_CAST_TIME else [
+            b for b in bobbers if dist(b, click_pos) < BOBBER_RADIUS and not seen_bobber(b)]
+        if not mine:
+            remember_bobbers(bobbers)
 
         if mine:
 
@@ -699,10 +794,11 @@ while True:
         elif now - last_click > RECLICK_EVERY:
 
             print("Clicando de novo no peixe em", target_pos)
-
-            old_bobbers = find_bobbers(frame)
+            if now - move_time > STUCK_AFTER:
+                walk_near(frame, target_pos)  # não chega lançar daqui (gente no caminho?): anda até o píer do lado
 
             click_lake(*target_pos)
+            click_pos = target_pos
 
             last_click = now
 
