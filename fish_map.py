@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "fish_data.json")
 CAUGHT_FILE = os.path.join(HERE, "caught.txt")
 URL = "https://br.habbofishing.com/fishopedia"
+LEVEL_FILE = os.path.join(HERE, "fishing_level.json")  # nível de pesca (xp_level.py)
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
@@ -69,10 +70,24 @@ def active(fish, now):
     return in_hours and DAYS[now.weekday()] in days
 
 
+def fishing_level():
+    """Peixe com nível acima do nosso não morde; sem o arquivo, não filtra."""
+    if not os.path.exists(LEVEL_FILE):
+        return 99
+    with open(LEVEL_FILE) as f:
+        return json.load(f)["level"]
+
+
+def _level(fish):
+    """Nível mínimo de pesca do peixe; "?" ou vazio (buracos, eventos) conta como 0."""
+    lv = str(fish.get("level") or "")
+    return int(lv) if lv.isdigit() else 0
+
+
 def missing_now(fish, now, have):
     """Peixes que faltam e aparecem agora (sem Derby nem eventos)."""
     return [f for f in fish if active(f, now) and not f.get("event") and f["location"] != "All locations"
-            and f["name"].lower() not in have]
+            and f["name"].lower() not in have and _level(f) <= fishing_level()]
 
 
 def best_room(site_rooms, now=None):

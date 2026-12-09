@@ -211,3 +211,5 @@ remote_token.txt
 bot.log
 remote.log
 minigames.csv
+xp.csv
+fishing_level.json

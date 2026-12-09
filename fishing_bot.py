@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import re
 import sys
 import time
 from collections import deque
@@ -56,6 +57,7 @@ AUTO_ROOM_EVERY = 600 # s entre checagens do melhor quarto para os peixes que fa
 
 CAPTURE_AFTER_CATCH = 6  # s de telas salvas em captures/ quando a linha sai da água (balão "Você pegou...")
 CAPTURES_DIR = "captures"
+XP_LOG = "xp.csv"     # data,peixe,xp de cada captura
 
 HOLE_ROOM = "MEU_QUARTO"  # quarto com buracos de pesca (mobis): pesca por duplo clique, não por sombra
 HOLE_WAIT = 20            # s esperando peixe depois do duplo clique antes de desistir do buraco
@@ -410,6 +412,10 @@ while True:
             last_catch = time.time()
             new = name.lower() not in caught()
             print(f"Pegou: {'GOLDEN ' if is_golden(text) else ''}{name}" + ("  << NOVO PEIXE!" if new else ""))
+            xp = re.search(r"\+(\d+) ?E?XP", text)
+            if xp:  # soma de XP para acompanhar o nível (xp_level.py)
+                with open(XP_LOG, "a") as f:
+                    f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')},{name},{xp[1]}\n")
             if new:
                 with open(CAUGHT_FILE, "a") as f:
                     f.write(name + "\n")
