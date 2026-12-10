@@ -53,6 +53,7 @@ NAV_LEFT_OPEN = 15    # s com o navegador aberto sem o bot estar navegando = esq
 SNOW_EVENT = False    # jogar o evento da neve (erra muito pegar a bola; vale mais seguir pescando)
 HOTEL_VIEW_SCORE = 0.3 # score do reconhecimento abaixo disso = tela do hotel (fora de quarto)
 ROOM_LOST_AFTER = 30  # s sem reconhecer o quarto = está fora dele (tela do hotel depois de reconectar)
+XP_ROOM = "SNOUTHILL_PIER"  # sem peixe faltando ao alcance: vai juntar XP onde os peixes valem mais
 AUTO_ROOM_EVERY = 600 # s entre checagens do melhor quarto para os peixes que faltam
 
 CAPTURE_AFTER_CATCH = 6  # s de telas salvas em captures/ quando a linha sai da água (balão "Você pegou...")
@@ -61,6 +62,7 @@ XP_LOG = "xp.csv"     # data,peixe,xp de cada captura
 
 HOLE_ROOM = "MEU_QUARTO"  # quarto com buracos de pesca (mobis): pesca por duplo clique, não por sombra
 HOLE_WAIT = 20            # s esperando peixe depois do duplo clique antes de desistir do buraco
+HOLE_BUBBLE_GONE = 4      # s sem o peixinho em cima da cabeça = parou de pescar
 HOLE_COOLDOWN = 120       # s sem voltar a um buraco vazio ou bloqueado
 
 MINIGAME_LOG = "minigames.csv"   # um minigame por linha, para ver quantos jogou/ganhou/perdeu
@@ -88,7 +90,8 @@ last_room = None  # último quarto reconhecido, para voltar depois de cair
 room_unknown_since = None
 nav_open_since = None
 room_pending = None
-recent_bubbles = {}  # texto -> quando foi visto (o balão sobe por vários segundos)
+recent_bubbles = {}  # texto -> (última vez visto, y mais baixo) dos balões de captura na tela
+BUBBLE_GONE = 25     # s sem ver um balão = saiu da tela (ele sobe ~20 s; o bot pode ficar uns s sem olhar)
 capture_until = 0
 last_capture = 0
 last_close = 0
@@ -96,6 +99,9 @@ last_close = 0
 avatar_pos = None  # onde o boneco está: ponto de espera, ou ao lado da última boia
 hole_target = None
 hole_busy_until = 0
+hole_fishing = False  # já apareceu o peixinho de pescando neste buraco
+hole_kind = "?"       # tipo do buraco onde está pescando ("?" = bot acabou de abrir, não sabe)
+hole_rotate_check = 0
 FISHING_BUBBLE = cv2.imread("nav/fishing_bubble.png")
 hole_started = 0
 hole_cool = {}
@@ -389,11 +395,22 @@ while True:
         last_capture = time.time()
 
     # balão "Você pegou um X!": registra o peixe em caught.txt
-    for (bx, by), band in find_catch_bubbles(frame):
-        text = read_bubble(band)
-        if time.time() - recent_bubbles.get(text, 0) < 20:
+    # o balão fica muitos segundos na tela subindo no chat: acompanha cada texto pela posição mais baixa dele.
+    # novo = texto que não estava na tela ou um igual que surgiu mais embaixo (balões novos entram por baixo)
+    bubbles = [(by, band, read_bubble(band)) for (bx, by), band in find_catch_bubbles(frame)]
+    lowest = {}
+    for by, _, text in bubbles:
+        lowest[text] = max(by, lowest.get(text, -1))
+    fresh = set()
+    for text, y in lowest.items():
+        seen_t, seen_y = recent_bubbles.get(text, (0, 0))
+        if time.time() - seen_t > BUBBLE_GONE or y > seen_y + 8:
+            fresh.add(text)
+        recent_bubbles[text] = (time.time(), y)
+    for by, band, text in bubbles:
+        if text not in fresh or by != lowest[text]:
             continue
-        recent_bubbles[text] = time.time()
+        fresh.discard(text)
         name = catch_name(text)
         raw = catch_raw_name(text)
         if not name and raw:
@@ -527,7 +544,7 @@ while True:
     if state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - last_room_check > AUTO_ROOM_EVERY \
             and (AUTO_ROOM or not ROOM_NAME):
         last_room_check = time.time()
-        best = (AUTO_ROOM and best_room(SITE_ROOMS)) or (None if ROOM_NAME else last_room)
+        best = (AUTO_ROOM and (best_room(SITE_ROOMS) or XP_ROOM)) or (None if ROOM_NAME else last_room)
         if best and best != ROOM_NAME:
             print(f"{'Melhor quarto agora' if AUTO_ROOM else 'Voltando para'}: {best}, indo pelo navegador")
             if navigate(game, best, detect_room):
@@ -665,22 +682,38 @@ while True:
 
         now = time.time()
 
-        # balão de "pescando" em cima do boneco = linha no buraco: não desiste enquanto ele estiver lá
-        if hole_target and cv2.minMaxLoc(cv2.matchTemplate(frame, FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))[1] >= 0.8:
-            hole_busy_until = now + HOLE_WAIT
-
-        if hole_target and (last_catch > hole_started or (now - hole_started > HOLE_WAIT and now > hole_busy_until)):
-            caught_here = last_catch > hole_started
-            key = (hole_target[0] // 8, hole_target[1] // 8)
-            if not caught_here:
+        # o peixinho em cima da cabeça do boneco = pescando no buraco (a pesca se repete sozinha, peixe após peixe):
+        # fica até ele sumir; se nem aparecer em HOLE_WAIT s, o buraco está vazio ou ocupado
+        fishing_now = cv2.minMaxLoc(cv2.matchTemplate(frame, FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))[1] >= 0.8
+        if hole_target:
+            if fishing_now:
+                hole_fishing, hole_busy_until = True, now + HOLE_BUBBLE_GONE
+            if now - hole_rotate_check > 60:  # virou a hora do rodízio de tipos: sai mesmo pescando
+                hole_rotate_check = now
+                kinds = sorted({k for k, _ in find_holes(frame)})
+                want = best_kinds(kinds)[0][:1] if kinds else []
+                if want and want[0] != hole_kind:
+                    print(f"Hora de trocar de buraco: {want[0][5:]}")
+                    hole_target, hole_kind = None, None
+            if hole_target is None:
+                pass
+            elif hole_fishing and now > hole_busy_until:
+                print("Parou de pescar no buraco, escolhendo de novo")
+                hole_target = None
+            elif not hole_fishing and now - hole_started > HOLE_WAIT:
                 print("Buraco sem peixe ou bloqueado, tentando outro")
-                hole_cool[key] = now + HOLE_COOLDOWN
-            hole_target = None
+                hole_cool[(hole_target[0] // 8, hole_target[1] // 8)] = now + HOLE_COOLDOWN
+                hole_target = None
 
         if hole_target is None:
             holes = find_holes(frame)
             order, score = best_kinds(sorted({k for k, _ in holes})) if holes else ([], {})
             pick = None
+            if fishing_now and hole_kind in ("?", order[0] if order else None):
+                # já pescando (bot reiniciado, ou o tipo da hora é o mesmo): clicar para andar interromperia
+                hole_target, hole_started, hole_fishing, hole_busy_until = (0, 0), now, True, now + HOLE_BUBBLE_GONE
+                hole_kind = order[0] if hole_kind == "?" and order else hole_kind
+                order = []
             for kind in order:
                 free = [c for k, c in holes if k == kind and hole_cool.get((c[0] // 8, c[1] // 8), 0) < now]
                 if free:
@@ -695,7 +728,7 @@ while True:
                     target_pos = spot
                 print(f"Pescando no buraco {kind[5:]} em {hole} ({score[kind]} peixes faltando ativos nesse tipo)")
                 game.double_click(*hole)
-                hole_target, hole_started = hole, time.time()
+                hole_target, hole_started, hole_fishing, hole_kind = hole, time.time(), False, kind
 
     # ---------------- SEARCHING ----------------
 

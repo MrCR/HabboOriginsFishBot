@@ -42,6 +42,9 @@ def find_holes(frame):
     return out
 
 
+HOLE_ROTATE = 3600  # s em cada tipo de buraco com peixe faltando
+
+
 def _fish_of(kind, fish):
     sel = HOLE_TYPES[kind]
     if "event" in sel:
@@ -56,7 +59,12 @@ def best_kinds(present, now=None):
     fish, have = load_fish(), caught()
     score = {k: sum(1 for f in _fish_of(k, fish) if active(f, now) and f["name"].lower() not in have)
              for k in present}
-    return sorted(present, key=lambda k: -score[k]), score
+    # os peixes que faltam valem o dia todo: um tipo por vez, trocando a cada HOLE_ROTATE s, para todos terem chance
+    wanted = [k for k in present if score[k] > 0]
+    if wanted:
+        first = wanted[int(now.timestamp() // HOLE_ROTATE) % len(wanted)]
+        return [first] + sorted((k for k in present if k != first), key=lambda k: -score[k]), score
+    return list(present), score
 
 
 def stand_point(frame, hole, holes):
