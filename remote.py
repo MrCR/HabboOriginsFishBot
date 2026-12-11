@@ -231,7 +231,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._send(200, msg)
 
 
+STUCK_AFTER = 20 * 60  # s sem captura com o bot rodando = travado (ex.: quarto sem o boneco depois de cair)
+XP_LOG = os.path.join(HERE, "xp.csv")
+
+
+def watchdog():
+    """Reinicia jogo e bot quando o bot roda mas não pega nada há STUCK_AFTER."""
+    last_fix = time.time()
+    while True:
+        time.sleep(60)
+        try:
+            last_catch = os.path.getmtime(XP_LOG) if os.path.exists(XP_LOG) else 0
+            if not bot_running() or time.time() - max(last_catch, last_fix) < STUCK_AFTER:
+                continue
+            last_fix = time.time()
+            with open(LOG_FILE, "a") as f:
+                f.write(f"[vigia] {STUCK_AFTER // 60} min sem captura: reiniciando o jogo e o bot\n")
+            close_game()
+            time.sleep(5)
+            open_game()
+            for _ in range(36):  # até 3 min para a janela aparecer
+                time.sleep(5)
+                try:
+                    with_game(lambda g: g.size())
+                    break
+                except Exception:
+                    pass
+            time.sleep(15)
+            start_bot(True)
+        except Exception as e:
+            print("vigia:", e)
+
+
 if __name__ == "__main__":
+    threading.Thread(target=watchdog, daemon=True).start()
     ips = subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split()
     print("Controle remoto escutando em todos os IPs, porta", PORT)
     for ip in ips:
