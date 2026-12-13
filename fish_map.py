@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "fish_data.json")
 CAUGHT_FILE = os.path.join(HERE, "caught.txt")
+SKIP_FILE = os.path.join(HERE, "desistir.txt")  # peixes que não saem: o melhor quarto ignora (um por linha)
 URL = "https://br.habbofishing.com/fishopedia"
 LEVEL_FILE = os.path.join(HERE, "fishing_level.json")  # nível de pesca (xp_level.py)
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -87,7 +88,7 @@ def _level(fish):
 def missing_now(fish, now, have):
     """Peixes que faltam e aparecem agora (sem Derby nem eventos)."""
     return [f for f in fish if active(f, now) and not f.get("event") and f["location"] != "All locations"
-            and f["name"].lower() not in have and _level(f) <= fishing_level()]
+            and f["name"].lower() not in have | caught(SKIP_FILE) and _level(f) <= fishing_level()]
 
 
 def best_room(site_rooms, now=None):
@@ -96,15 +97,16 @@ def best_room(site_rooms, now=None):
     counts = {}
     for f in missing_now(load_fish(), now, caught()):
         room = site_rooms.get(f["location"])
-        if room:
-            counts[room] = counts.get(room, 0) + 1
+        if room:  # empate: quarto com peixe de nível mais alto (mais XP)
+            n, lvl = counts.get(room, (0, 0))
+            counts[room] = (n + 1, max(lvl, _level(f)))
     return max(counts, key=counts.get) if counts else None
 
 
-def caught():
-    if not os.path.exists(CAUGHT_FILE):
+def caught(path=CAUGHT_FILE):
+    if not os.path.exists(path):
         return set()
-    with open(CAUGHT_FILE) as f:
+    with open(path) as f:
         return {line.strip().lower() for line in f if line.strip()}
 
 

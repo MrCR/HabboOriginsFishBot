@@ -67,6 +67,13 @@ if sys.platform == "win32":
         def key_down(self, key):
             pyautogui.keyDown(key)
 
+        def mouse_down(self, x, y):
+            self.hover(x, y)
+            pyautogui.mouseDown()
+
+        def mouse_up(self):
+            pyautogui.mouseUp()
+
         def key_up(self, key):
             pyautogui.keyUp(key)
 
@@ -180,6 +187,16 @@ else:
 
         def key_down(self, key):
             xtest.fake_input(self.d, X.KeyPress, self.d.keysym_to_keycode(XK.string_to_keysym(key)))
+            self.d.sync()
+
+        def mouse_down(self, x, y):
+            self.hover(x, y)
+            time.sleep(0.15)
+            xtest.fake_input(self.d, X.ButtonPress, 1)
+            self.d.sync()
+
+        def mouse_up(self):
+            xtest.fake_input(self.d, X.ButtonRelease, 1)
             self.d.sync()
 
         def key_up(self, key):

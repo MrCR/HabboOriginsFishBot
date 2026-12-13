@@ -49,7 +49,7 @@ def weak_spot(frame):
 
 
 def pull_action(frame):
-    """'hold' / 'release' para o Espaço na janela TODOS JUNTOS, ou None se ela não está aberta."""
+    """('hold' | 'release', posição da seta) na janela TODOS JUNTOS, ou None se ela não está aberta."""
     t = _t("todos_juntos")
     score, (x, y) = _best(frame, t)
     if score < 0.85:
@@ -60,7 +60,7 @@ def pull_action(frame):
     release, _ = _best(region, _t("solte"))
     if max(hold, release) < 0.7:
         return None
-    return "hold" if hold > release else "release"
+    return ("hold" if hold > release else "release"), (ax, ay)
 
 
 if __name__ == "__main__":

@@ -54,9 +54,9 @@ def _fish_of(kind, fish):
 
 def best_kinds(present, now=None):
     """Tipos presentes ordenados pelos peixes que faltam e estão ativos agora (o primeiro é o alvo)."""
-    from fish_map import active, caught, load_fish
+    from fish_map import SKIP_FILE, active, caught, load_fish
     now = now or datetime.now(timezone.utc)
-    fish, have = load_fish(), caught()
+    fish, have = load_fish(), caught() | caught(SKIP_FILE)
     score = {k: sum(1 for f in _fish_of(k, fish) if active(f, now) and f["name"].lower() not in have)
              for k in present}
     # os peixes que faltam valem o dia todo: um tipo por vez, trocando a cada HOLE_ROTATE s, para todos terem chance

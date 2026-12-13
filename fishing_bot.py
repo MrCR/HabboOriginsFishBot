@@ -11,6 +11,7 @@ from navigator import SITE_ROOMS, navigate, find as find_ui
 from fish_map import best_room, CAUGHT_FILE, caught
 from chat_ocr import find_catch_bubbles, read as read_bubble, catch_name, catch_raw_name, is_golden, resolve_name, learn_known
 from fish_map import load_fish
+from derby import derby_time, registration_time
 FISH_NAMES = [f["name"] for f in load_fish()]
 from minigame import find_minigame, key_for
 from kraken import event_active, weak_spot, pull_action
@@ -32,6 +33,7 @@ FISH_LOST_AFTER = 6   # s sem ver o peixe perto do alvo = desistiu dele
 MOVE_TIMEOUT = 40     # s máximos tentando chegar e lançar a linha
 FOLLOW_RADIUS = 60    # px que o peixe pode ter nadado entre uma detecção e outra
 BOBBER_RADIUS = 45    # px do último clique onde a nossa boia cai (95% das vezes a até 40 px)
+BUBBLE_GONE_AFTER = 1.5  # s sem o balão de "pescando" = parou de pescar (entre um peixe e outro ele pisca)
 BOBBER_GONE_AFTER = 5 # s sem ver a nossa boia (nem o balão de pescando) = pesca terminou
 BOBBER_MEMORY = 60    # s que uma boia vista continua contando como de outro jogador
 WALK_FIRST_DIST = 120 # px: boneco mais longe que isso do peixe anda até perto antes de clicar
@@ -40,8 +42,9 @@ STUCK_AFTER = 10      # s clicando sem lançar: anda até perto de novo
 FLOOR_LOW = np.array([8, 120, 80])    # HSV da madeira do píer
 FLOOR_HIGH = np.array([20, 200, 200])
 SCENE_BOTTOM = 480    # y da barra de baixo
-MIN_CAST_TIME = 1.0   # s mínimos do 1º clique até a nossa boia cair (andar + lançar)
+MIN_CAST_TIME = 0.4   # s mínimos do 1º clique até a nossa boia cair (andar + lançar)
 BOBBER_TRACK_R = 30   # px que a boia anda entre leituras (cai em arco e assenta mais adiante)
+AVATAR_STEP_R = 25        # px: seguindo o peixe escolhido só ignora o pé do boneco (andou até do lado do peixe)
 AVATAR_MASK_R = 80        # px em volta do boneco sem procurar peixe: a sombra dele na beira do píer,
                           # a linha e o peixe pendurado na vara parecem sombra de peixe
 
@@ -76,6 +79,7 @@ AREAS = None      # áreas de pesca do quarto atual [(x, y, w, h), ...]
 AREA_MASK = None  # as mesmas áreas como máscara da tela inteira
 
 prev_gray = None
+prev_flake = 0  # flocos de neve do quadro anterior (detect_fish)
 motion_history = deque(maxlen=6)
 
 state = "SEARCHING"
@@ -95,6 +99,9 @@ BUBBLE_GONE = 25     # s sem ver um balão = saiu da tela (ele sobe ~20 s; o bot
 capture_until = 0
 last_capture = 0
 last_close = 0
+derby_tried = 0       # última tentativa de inscrição no Derby
+INSCREVER = cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nav", "inscrever_se.png"))
+DERBY_RETRY = 5 * 60  # s entre tentativas enquanto o ícone de inscrição estiver no canto
 
 avatar_pos = None  # onde o boneco está: ponto de espera, ou ao lado da última boia
 hole_target = None
@@ -117,7 +124,9 @@ in_snow = False
 last_retry = 0
 RETRY_LOST = 120  # s entre tentativas de reconectar com o hotel fora do ar
 RETRY_LOGIN = 60  # s entre cliques no "Entrar" da Steam
-space_down = False
+space_down = False  # segurando o botão da seta do Kraken (fase 2)
+bubble_seen = None  # quando viu o balão de pescando pela última vez (None = ainda não viu nesta pesca)
+last_eye = None     # onde o olho do Kraken estava: clica lá mesmo quando ele não está vermelho
 last_throw = 0
 last_key = 0
 minigame_seen = 0
@@ -216,7 +225,7 @@ def dist(a, b):
 
 def detect_fish(frame):
 
-    global prev_gray
+    global prev_gray, prev_flake
 
     hsv = cv2.cvtColor(frame,cv2.COLOR_BGR2HSV)
     water_mask = cv2.bitwise_and(cv2.inRange(hsv,LOWER_WATER,UPPER_WATER), AREA_MASK)
@@ -241,6 +250,10 @@ def detect_fish(frame):
 
     motion = cv2.threshold(diff,8,255,cv2.THRESH_BINARY)[1]
     motion = cv2.bitwise_and(motion,shadow_mask)
+    # floco de neve caindo (branco, sem cor) mexe a água escura da beira como se fosse peixe: ignora onde ele passa
+    flake = cv2.dilate(((hsv[..., 1] < 70) & (hsv[..., 2] > 190)).astype(np.uint8), np.ones((9, 9), np.uint8))
+    motion[(flake > 0) | (prev_flake > 0)] = 0
+    prev_flake = flake
 
     kernel = np.ones((3,3),np.uint8)
     motion = cv2.dilate(motion,kernel)
@@ -315,12 +328,20 @@ def floor_near(frame, pos, r=90):
     hsv = cv2.cvtColor(frame[y0:min(y + r, SCENE_BOTTOM), x0:x + r], cv2.COLOR_BGR2HSV)
     # madeira do píer / chão de terra (as duas cores das tábuas têm o mesmo tom); fecha as frestas entre tábuas
     land = cv2.morphologyEx(cv2.inRange(hsv, FLOOR_LOW, FLOOR_HIGH), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    land = cv2.erode(land, np.ones((7, 7), np.uint8))  # tira postes, beiradas e gente com roupa marrom
+    # longe da beirada: um clique na beira da tábua cai fora do piso andável e o boneco nem sai do lugar
+    inner = cv2.erode(land, np.ones((17, 17), np.uint8))
+    land = inner if inner.any() else cv2.erode(land, np.ones((7, 7), np.uint8))
     ys, xs = np.nonzero(land)
     if not len(xs):
         return None
     i = np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2)
     return int(xs[i] + x0), int(ys[i] + y0)
+
+
+def my_feet(frame):
+    """Pé do boneco pelo balão de "pescando" (só o nosso aparece na tela), ou None se não está pescando."""
+    _, score, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(frame[:SCENE_BOTTOM], FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))
+    return (x + FISHING_BUBBLE.shape[1] // 2, y + FISHING_BUBBLE.shape[0] // 2 + 50) if score >= 0.8 else None
 
 
 def walk_near(frame, pos):
@@ -330,8 +351,33 @@ def walk_near(frame, pos):
     if floor:
         print("Andando até perto do peixe, em", floor)
         game.click(*floor)
-        time.sleep(WALK_NEAR_WAIT)
+        wait_stopped(floor, avatar_pos)
         avatar_pos = floor
+
+
+def wait_stopped(floor, start, max_wait=20):  # jogo lento: o boneco leva até uns 15 s para atravessar o píer
+    """Espera o boneco chegar e parar: clicar no peixe andando lança no meio do caminho e o passo seguinte tira a linha.
+    Olha o caminho (de onde estava até o destino) e só o chão de madeira: a água mexe sozinha."""
+    pts = [floor] + ([start] if start else [])
+    x0 = max(0, min(p[0] for p in pts) - 120); x1 = max(p[0] for p in pts) + 120
+    y0 = max(0, min(p[1] for p in pts) - 150); y1 = min(SCENE_BOTTOM, max(p[1] for p in pts) + 60)
+    if not start:  # sem saber de onde sai: a cena toda
+        x0, y0, x1, y1 = 0, 0, w, SCENE_BOTTOM
+
+    def look():
+        f = game.grab(0, 0, w, h)[y0:y1, x0:x1]
+        wood = cv2.dilate(cv2.inRange(cv2.cvtColor(f, cv2.COLOR_BGR2HSV), FLOOR_LOW, FLOOR_HIGH), np.ones((9, 9), np.uint8))
+        return cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.int16), wood > 0
+
+    time.sleep(0.6)
+    prev, still, end = look(), 0, time.time() + max_wait
+    while time.time() < end and still < 5:  # jogo lento: o boneco para um instante entre um passo e outro
+        time.sleep(0.3)
+        cur = look()
+        moving = ((np.abs(cur[0] - prev[0]) > 30) & (cur[1] | prev[1])).sum()
+        still = still + 1 if moving < 40 else 0
+        prev = cur
+    time.sleep(0.3)
 
 
 def click_lake(cx,cy):
@@ -467,6 +513,44 @@ while True:
         room_unknown_since = None
         continue
 
+    # inscrição no Derby: o ícone (placa FISH) aparece no canto; clica no peixe da cabeça do Bob e em "Abrir Loja"
+    if state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - derby_tried > DERBY_RETRY \
+            and registration_time() and find_ui(frame, "derby_icone"):
+        bob = find_ui(frame, "bob_peixe")
+        if bob:
+            derby_tried = time.time()
+            print("Derby aberto: inscrevendo pelo Bob")
+            game.click(*bob)
+            for _ in range(10):  # jogo lento: a loja (ou o botão dela) demora a aparecer
+                time.sleep(1)
+                f = game.grab(0, 0, w, h)
+                btn = find_ui(f, "abrir_loja")
+                if btn:
+                    game.click(*btn)
+                elif find_ui(f, "derby_store"):
+                    # dois botões "Inscrever-se": Padrão (peso) em cima e Frenético (mais peixes) embaixo; o bot vai no Frenético
+                    res = cv2.matchTemplate(f, INSCREVER, cv2.TM_CCOEFF_NORMED)
+                    ys, xs = np.nonzero(res >= 0.85)
+                    if len(ys):
+                        i = np.argmax(ys)
+                        game.click(int(xs[i]) + INSCREVER.shape[1] // 2, int(ys[i]) + INSCREVER.shape[0] // 2)
+                        print("Clicou em Inscrever-se no Derby Frenético")
+                        for _ in range(10):  # só vale com o balão "registration was successful"
+                            time.sleep(1)
+                            if find_ui(game.grab(0, 0, w, h), "derby_ok"):
+                                print("Inscrição no Derby confirmada")
+                                derby_tried = time.time() + 30 * 60  # não tenta de novo neste derby
+                                break
+                        else:
+                            print("Sem confirmação da inscrição no Derby, tento de novo depois")
+                    else:
+                        print("Loja do Derby sem botão de inscrição (já inscrito)")
+                        derby_tried = time.time() + 30 * 60
+                    break
+            else:
+                print("A loja do Derby não abriu, tento de novo depois")
+            continue
+
     # janelas que abrem quando um clique cai no ícone de jogos ou no bot da loja do derby: fecha no X
     if not in_minigame and time.time() - last_close > 2:
         for name, dx, dy in (("jogos", 271, 4), ("derby_store", 155, 2), ("porta_moeda", 112, 2)):
@@ -541,10 +625,13 @@ while True:
             continue
 
     # troca para o quarto com mais peixes faltando agora (só entre uma pesca e outra)
-    if state == "SEARCHING" and not in_minigame and not in_kraken and time.time() - last_room_check > AUTO_ROOM_EVERY \
+    # na hora do Derby vai logo para o quarto público (o Bob da inscrição fica lá)
+    derby_now = AUTO_ROOM and derby_time() and ROOM_NAME != XP_ROOM
+    if state == "SEARCHING" and not in_minigame and not in_kraken \
+            and (time.time() - last_room_check > AUTO_ROOM_EVERY or derby_now and time.time() - last_room_check > 30) \
             and (AUTO_ROOM or not ROOM_NAME):
         last_room_check = time.time()
-        best = (AUTO_ROOM and (best_room(SITE_ROOMS) or XP_ROOM)) or (None if ROOM_NAME else last_room)
+        best = (AUTO_ROOM and ((XP_ROOM if derby_time() else best_room(SITE_ROOMS)) or XP_ROOM)) or (None if ROOM_NAME else last_room)
         if best and best != ROOM_NAME:
             print(f"{'Melhor quarto agora' if AUTO_ROOM else 'Voltando para'}: {best}, indo pelo navegador")
             if navigate(game, best, detect_room):
@@ -558,18 +645,19 @@ while True:
     # ---------------- EVENTO DO KRAKEN ----------------
     # durante o evento não pesca: acerta o olho (fase 1) e puxa com Espaço conforme a seta do jogo (fase 2)
 
-    pull = pull_action(frame)
+    pull, arrow = pull_action(frame) or (None, None)
     kraken_on = pull is not None or event_active(frame)
 
     if kraken_on:
         if not in_kraken:
             print("Evento do Kraken! Pausando a pesca")
             in_kraken = True
+        # fase 2 (linha frouxa): segura o botão da seta enquanto pede SEGURE, solta quando pede SOLTE
         if pull == "hold" and not space_down:
-            game.key_down("space")
+            game.mouse_down(*arrow)
             space_down = True
         elif pull != "hold" and space_down:
-            game.key_up("space")
+            game.mouse_up()
             space_down = False
         join = find_ui(frame, "kraken_entrar")
         if join and time.time() - last_throw > 3:
@@ -578,14 +666,18 @@ while True:
             last_throw = time.time()
         if pull is None:
             eye = weak_spot(frame)
+            if eye:
+                last_eye = eye
+            eye = eye or last_eye  # sem o "Ponto fraco!" (olho não vermelho): clica onde ele estava
             if eye and time.time() - last_throw > 1:
                 print("Arpão no olho do Kraken em", eye)
                 game.click(*eye)
                 last_throw = time.time()
     else:
         if space_down:
-            game.key_up("space")
+            game.mouse_up()
             space_down = False
+        last_eye = None
         if in_kraken:
             print("Evento do Kraken terminou, voltando a pescar")
             in_kraken = False
@@ -759,13 +851,17 @@ while True:
 
         if fishes:
 
-            # o boneco costuma estar perto do último alvo: escolhe o peixe mais próximo dele
-            target_pos = nearest(fishes, target_pos) if target_pos else fishes[0]
+            # o mais perto do boneco: menos caminhada
+            target_pos = nearest(fishes, avatar_pos or target_pos or fishes[0])
 
             print("Peixe detectado em", target_pos, "- clicando")
 
             if not avatar_pos or dist(avatar_pos, target_pos) > WALK_FIRST_DIST:
                 walk_near(frame, target_pos)
+                # o peixe nadou enquanto o boneco andava: clica onde ele está agora
+                near = [f for f in (detect_fish(game.grab(0, 0, w, h)) or []) if dist(f, target_pos) < FOLLOW_RADIUS * 2]
+                if near:
+                    target_pos = nearest(near, target_pos)
             click_lake(*target_pos)
             click_pos = target_pos
 
@@ -787,7 +883,7 @@ while True:
 
         fishes = [f for f in (detect_fish(frame) or [])
                   if abs(f[0] - target_pos[0]) < FOLLOW_RADIUS and abs(f[1] - target_pos[1]) < FOLLOW_RADIUS
-                  and not (avatar_pos and dist(f, avatar_pos) <= AVATAR_MASK_R)]
+                  and not (avatar_pos and dist(f, avatar_pos) <= AVATAR_STEP_R and f[1] < avatar_pos[1])]  # corpo do boneco fica acima do pé
 
         if fishes:
             target_pos = nearest(fishes, target_pos)
@@ -798,8 +894,12 @@ while True:
         bobbers = find_bobbers(frame)
         mine = [] if now - move_time <= MIN_CAST_TIME else [
             b for b in bobbers if dist(b, click_pos) < BOBBER_RADIUS and not seen_bobber(b)]
-        if not mine:
-            remember_bobbers(bobbers)
+        if not mine:  # perto do clique, no começo, pode ser a nossa caindo rápido (boneco já parado): não marca como de outro
+            remember_bobbers([b for b in bobbers if now - move_time > MIN_CAST_TIME or dist(b, click_pos) >= BOBBER_RADIUS])
+
+        if not mine and now - move_time > MIN_CAST_TIME:  # boia não achada mas o balão de pescando já está no boneco
+            if my_feet(frame):
+                mine = [click_pos]
 
         if mine:
 
@@ -809,6 +909,7 @@ while True:
             avatar_pos = my_bobber  # o boneco está na beira, do lado da boia
 
             print("Linha na água em", my_bobber, "- esperando o peixe")
+            bubble_seen = None
 
             state = "FISHING"
 
@@ -849,15 +950,23 @@ while True:
 
     elif state == "FISHING":
 
-        near_mine = [b for b in find_bobbers(frame) if dist(b, my_bobber) < BOBBER_TRACK_R]
+        # o balão de "pescando" (só o nosso aparece) manda: sumiu = parou de pescar; a boia só vale antes dele aparecer
+        feet = my_feet(frame)
+        if feet:
+            avatar_pos, bubble_seen = feet, time.time()
+        near_mine = [] if bubble_seen else [b for b in find_bobbers(frame) if dist(b, my_bobber) < BOBBER_TRACK_R]
+        bubble_gone = bubble_seen and time.time() - bubble_seen > BUBBLE_GONE_AFTER
 
-        # balão de "pescando" em cima do boneco, logo acima da boia: ainda pescando mesmo sem ver a boia
-        bx, by = my_bobber
-        area = frame[max(0, by - 150):max(0, by + 10), max(0, bx - 90):bx + 90]
-        bubble = (area.shape[0] >= FISHING_BUBBLE.shape[0] and area.shape[1] >= FISHING_BUBBLE.shape[1] and
-                  cv2.minMaxLoc(cv2.matchTemplate(area, FISHING_BUBBLE, cv2.TM_CCOEFF_NORMED))[1] >= 0.8)
+        if bubble_gone:
 
-        if near_mine or bubble:
+            print("Linha saiu da água")
+            capture_until = time.time() + CAPTURE_AFTER_CATCH
+            reset_motion()
+            time.sleep(0.5)
+            state = "SEARCHING"
+            search_start_time = time.time()
+
+        elif near_mine or feet:
 
             if near_mine:
                 my_bobber = nearest(near_mine, my_bobber)

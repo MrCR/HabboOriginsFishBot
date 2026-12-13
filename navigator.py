@@ -93,7 +93,7 @@ def _open_nav(game):
         if _nav_open(_grab(game)):
             return True
         game.click(*icon)
-        for _ in range(6):
+        for _ in range(16):  # jogo lento (1 QPS) leva uns 5 s para abrir o navegador
             time.sleep(0.5)
             if _nav_open(_grab(game)):
                 return True
