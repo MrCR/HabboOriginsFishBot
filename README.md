@@ -237,5 +237,8 @@ Este bot é apenas para fins educacionais. O uso de bots pode violar os termos d
 
  - MrCR - Desenvolvedor entusiasta
  - cori01 - Apareceu no print :D
+ - Claude (Anthropic) - Par de programação: port para Linux, Derby, Kraken e API oficial
+ - [habbofishing.com](https://br.habbofishing.com) - Agenda e ranking do Derby, tabela de níveis e quartos
+ - [API pública do Habbo Origins](https://www.habbo.com.br/api/public/api-docs/) - Nível e XP de pesca oficiais
 
 **Desenvolvido com ❤️ para a comunidade Habbo Origins**

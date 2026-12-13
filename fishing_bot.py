@@ -36,6 +36,8 @@ BOBBER_RADIUS = 45    # px do último clique onde a nossa boia cai (95% das veze
 BUBBLE_GONE_AFTER = 1.5  # s sem o balão de "pescando" = parou de pescar (entre um peixe e outro ele pisca)
 BOBBER_GONE_AFTER = 5 # s sem ver a nossa boia (nem o balão de pescando) = pesca terminou
 BOBBER_MEMORY = 60    # s que uma boia vista continua contando como de outro jogador
+LOOK_AROUND = 3       # s esperando um peixe visto perto (enquanto pescava) mexer de novo antes de andar até um longe
+SPOT_KEEP = 4         # s que um peixe visto enquanto pescava continua valendo
 WALK_FIRST_DIST = 120 # px: boneco mais longe que isso do peixe anda até perto antes de clicar
 WALK_NEAR_WAIT = 2.5  # s andando até o chão do lado do peixe
 STUCK_AFTER = 10      # s clicando sem lançar: anda até perto de novo
@@ -94,6 +96,7 @@ last_room = None  # último quarto reconhecido, para voltar depois de cair
 room_unknown_since = None
 nav_open_since = None
 room_pending = None
+spotted = []  # (posição, hora) dos peixes vistos enquanto pescava: já sabe para onde ir quando a linha sai
 recent_bubbles = {}  # texto -> (última vez visto, y mais baixo) dos balões de captura na tela
 BUBBLE_GONE = 25     # s sem ver um balão = saiu da tela (ele sobe ~20 s; o bot pode ficar uns s sem olhar)
 capture_until = 0
@@ -126,6 +129,7 @@ RETRY_LOST = 120  # s entre tentativas de reconectar com o hotel fora do ar
 RETRY_LOGIN = 60  # s entre cliques no "Entrar" da Steam
 space_down = False  # segurando o botão da seta do Kraken (fase 2)
 bubble_seen = None  # quando viu o balão de pescando pela última vez (None = ainda não viu nesta pesca)
+kraken_shots_until = 0  # prints da tela depois do Kraken: ver qual é a recompensa
 last_eye = None     # onde o olho do Kraken estava: clica lá mesmo quando ele não está vermelho
 last_throw = 0
 last_key = 0
@@ -435,6 +439,10 @@ while True:
             mg_pending = None
 
     # telas depois de pescar: material para ler o balão "Você pegou um ...!"
+    if time.time() < kraken_shots_until and time.time() - last_capture > 3:
+        os.makedirs("prints", exist_ok=True)
+        cv2.imwrite(f"prints/kraken_fim_{time.strftime('%Y%m%d_%H%M%S')}.png", frame)
+        last_capture = time.time()
     if time.time() < capture_until and time.time() - last_capture > 0.5:
         os.makedirs(CAPTURES_DIR, exist_ok=True)
         cv2.imwrite(f"{CAPTURES_DIR}/catch_{time.strftime('%Y%m%d_%H%M%S')}_{int(time.time() * 10) % 10}.png", frame)
@@ -482,7 +490,9 @@ while True:
             if new:
                 with open(CAUGHT_FILE, "a") as f:
                     f.write(name + "\n")
-        elif "?" in text and ("pegou" in text.lower() or text.endswith("XP)")):
+        elif "?" in text and ("pegou" in text.lower() or text.endswith("XP)")) \
+                and not any(t.startswith(text.split("?")[0]) for t, (ts, _) in recent_bubbles.items() if "?" not in t and time.time() - ts < BUBBLE_GONE):
+            # (balão já lido que subiu e ficou cortado atrás do contador do Derby não conta de novo)
             last_catch = time.time()  # pegou, só não deu para ler o nome
             # letra que a fonte ainda não conhece: guarda para ensinar depois
             os.makedirs(CAPTURES_DIR, exist_ok=True)
@@ -521,12 +531,14 @@ while True:
             derby_tried = time.time()
             print("Derby aberto: inscrevendo pelo Bob")
             game.click(*bob)
-            for _ in range(10):  # jogo lento: a loja (ou o botão dela) demora a aparecer
+            clicked = 0
+            for _ in range(30):  # jogo lento: com lag a loja leva mais de 10s para abrir
                 time.sleep(1)
                 f = game.grab(0, 0, w, h)
                 btn = find_ui(f, "abrir_loja")
-                if btn:
+                if btn and time.time() - clicked > 8:  # não clica de novo enquanto a loja carrega
                     game.click(*btn)
+                    clicked = time.time()
                 elif find_ui(f, "derby_store"):
                     # dois botões "Inscrever-se": Padrão (peso) em cima e Frenético (mais peixes) embaixo; o bot vai no Frenético
                     res = cv2.matchTemplate(f, INSCREVER, cv2.TM_CCOEFF_NORMED)
@@ -681,6 +693,7 @@ while True:
         if in_kraken:
             print("Evento do Kraken terminou, voltando a pescar")
             in_kraken = False
+            kraken_shots_until = time.time() + 20
             reset_motion()
             state = "SEARCHING"
             search_start_time = time.time()
@@ -853,6 +866,12 @@ while True:
 
             # o mais perto do boneco: menos caminhada
             target_pos = nearest(fishes, avatar_pos or target_pos or fishes[0])
+            # peixe só aparece quando mexe: se enquanto pescava viu um mais perto que o achado agora
+            # (inclusive o da própria boia, quando a linha só escapou), espera ele mexer de novo em vez de atravessar o quarto
+            if avatar_pos and time.time() - search_start_time < LOOK_AROUND and any(
+                    time.time() - t < SPOT_KEEP and dist(p, avatar_pos) < dist(target_pos, avatar_pos) - FOLLOW_RADIUS
+                    for p, t in spotted):
+                continue
 
             print("Peixe detectado em", target_pos, "- clicando")
 
@@ -954,6 +973,8 @@ while True:
         feet = my_feet(frame)
         if feet:
             avatar_pos, bubble_seen = feet, time.time()
+        spotted = [(p, t) for p, t in spotted if time.time() - t < SPOT_KEEP] + \
+                  [(f, time.time()) for f in detect_fish(frame) or [] if avatar_pos and dist(f, avatar_pos) > AVATAR_MASK_R]
         near_mine = [] if bubble_seen else [b for b in find_bobbers(frame) if dist(b, my_bobber) < BOBBER_TRACK_R]
         bubble_gone = bubble_seen and time.time() - bubble_seen > BUBBLE_GONE_AFTER
 
