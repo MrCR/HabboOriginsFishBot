@@ -57,13 +57,13 @@ def _grab(game):
     return game.grab(0, 0, w, h)
 
 
-def _seek(game, name):
+def _seek(game, name, back=True):
     """Acha o item na lista: volta para "Public Rooms" se estiver numa subcategoria e desce a lista."""
     frame = _grab(game)
     pos = find(frame, name)
     if pos:
         return pos
-    back = find(frame, "public_rooms")
+    back = back and find(frame, "public_rooms")
     if back:
         game.click(*back)
         time.sleep(1)
@@ -110,21 +110,40 @@ def navigate(game, room, detect_room, timeout=20):
         print("Navegador: não abriu")
         return False
 
-    for step in ROUTES[room]:
+    steps = ROUTES[room]
+    last = steps[-1] if isinstance(steps[-1], str) else steps[-1][0]
+    if find(_grab(game), last):  # o navegador lembra a subcategoria aberta: vai direto ao quarto
+        steps = steps[-1:]
+    dx = 0
+    for step in steps:
+        opened = dx  # depois de clicar em "Abrir" não volta para Public Rooms (fecharia a categoria abrindo)
         name, dx = step if isinstance(step, tuple) else (step, 0)
-        pos = _seek(game, name)
-        if pos is None:
-            time.sleep(2)  # com o jogo lento a lista demora a abrir depois do clique anterior
-            pos = _seek(game, name)
+        pos = _seek(game, name, back=not opened)
+        for _ in range(4):  # com o jogo lento (1 QPS) a lista demora vários segundos a abrir depois do clique anterior
+            if pos:
+                break
+            time.sleep(3)
+            pos = _seek(game, name, back=False)  # voltar fecharia a categoria que ainda está abrindo
         if pos is None:
             print(f"Navegador: não achei '{name}'")
             return False
+        # com lag a lista ainda rola depois dos cliques na seta: confere a posição de novo antes de clicar
+        # (clicar no lugar velho abria a categoria de baixo, "Corredores do Hotel")
+        time.sleep(1.5)
+        pos = find(_grab(game), name) or pos
         game.click(pos[0] + dx, pos[1])
         time.sleep(1.2)
 
     ir = find(_grab(game), "ir")
+    for _ in range(10):  # jogo lento: o "Ir" demora a aparecer depois do clique no quarto
+        if ir:
+            break
+        time.sleep(1)
+        ir = find(_grab(game), "ir")
     if ir is None:
         print("Navegador: não achei o botão Ir")
+        os.makedirs(os.path.join(HERE, "captures"), exist_ok=True)
+        cv2.imwrite(os.path.join(HERE, "captures", f"nav_sem_ir_{time.strftime('%Y%m%d_%H%M%S')}.png"), _grab(game))
         return False
     game.click(*ir)
 

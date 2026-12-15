@@ -104,7 +104,7 @@ last_capture = 0
 last_close = 0
 derby_tried = 0       # última tentativa de inscrição no Derby
 INSCREVER = cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nav", "inscrever_se.png"))
-DERBY_RETRY = 5 * 60  # s entre tentativas enquanto o ícone de inscrição estiver no canto
+DERBY_RETRY = 90  # s entre tentativas enquanto o ícone de inscrição estiver no canto
 
 avatar_pos = None  # onde o boneco está: ponto de espera, ou ao lado da última boia
 hole_target = None
@@ -531,7 +531,7 @@ while True:
             derby_tried = time.time()
             print("Derby aberto: inscrevendo pelo Bob")
             game.click(*bob)
-            clicked = 0
+            clicked = time.time()
             for _ in range(30):  # jogo lento: com lag a loja leva mais de 10s para abrir
                 time.sleep(1)
                 f = game.grab(0, 0, w, h)
@@ -541,15 +541,22 @@ while True:
                     clicked = time.time()
                 elif find_ui(f, "derby_store"):
                     # dois botões "Inscrever-se": Padrão (peso) em cima e Frenético (mais peixes) embaixo; o bot vai no Frenético
-                    res = cv2.matchTemplate(f, INSCREVER, cv2.TM_CCOEFF_NORMED)
+                    for _ in range(5):  # com lag a loja abre vazia e os botões aparecem depois: sem eles não é "já inscrito"
+                        res = cv2.matchTemplate(f, INSCREVER, cv2.TM_CCOEFF_NORMED)
+                        if res.max() >= 0.85:
+                            break
+                        time.sleep(1)
+                        f = game.grab(0, 0, w, h)
                     ys, xs = np.nonzero(res >= 0.85)
                     if len(ys):
                         i = np.argmax(ys)
                         game.click(int(xs[i]) + INSCREVER.shape[1] // 2, int(ys[i]) + INSCREVER.shape[0] // 2)
                         print("Clicou em Inscrever-se no Derby Frenético")
-                        for _ in range(10):  # só vale com o balão "registration was successful"
+                        for _ in range(20):  # vale o balão "registration was successful" ou a loja sem os botões (com lag o balão escapa)
                             time.sleep(1)
-                            if find_ui(game.grab(0, 0, w, h), "derby_ok"):
+                            f = game.grab(0, 0, w, h)
+                            if find_ui(f, "derby_ok") or (find_ui(f, "derby_store")
+                                                           and cv2.matchTemplate(f, INSCREVER, cv2.TM_CCOEFF_NORMED).max() < 0.85):
                                 print("Inscrição no Derby confirmada")
                                 derby_tried = time.time() + 30 * 60  # não tenta de novo neste derby
                                 break
@@ -559,6 +566,10 @@ while True:
                         print("Loja do Derby sem botão de inscrição (já inscrito)")
                         derby_tried = time.time() + 30 * 60
                     break
+                elif time.time() - clicked > 8:  # o 1º clique às vezes não pega (boneco pescando/andando): clica no Bob de novo
+                    bob = find_ui(f, "bob_peixe") or bob
+                    game.click(*bob)
+                    clicked = time.time()
             else:
                 print("A loja do Derby não abriu, tento de novo depois")
             continue
