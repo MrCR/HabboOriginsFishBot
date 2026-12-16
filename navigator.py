@@ -65,8 +65,8 @@ def _seek(game, name, back=True):
         return pos
     back = back and find(frame, "public_rooms")
     if back:
-        game.click(*back)
-        time.sleep(1)
+        game.click(back[0] - 26, back[1])  # só a seta "◀◀" volta; clicar no texto não faz nada
+        time.sleep(2)
         pos = find(_grab(game), name)
         if pos:
             return pos
@@ -114,25 +114,37 @@ def navigate(game, room, detect_room, timeout=20):
     last = steps[-1] if isinstance(steps[-1], str) else steps[-1][0]
     if find(_grab(game), last):  # o navegador lembra a subcategoria aberta: vai direto ao quarto
         steps = steps[-1:]
-    dx = 0
-    for step in steps:
-        opened = dx  # depois de clicar em "Abrir" não volta para Public Rooms (fecharia a categoria abrindo)
-        name, dx = step if isinstance(step, tuple) else (step, 0)
-        pos = _seek(game, name, back=not opened)
-        for _ in range(4):  # com o jogo lento (1 QPS) a lista demora vários segundos a abrir depois do clique anterior
-            if pos:
+    # com lag a lista se mexe e às vezes abre a categoria errada (Habbo Club): refaz o caminho do começo
+    for attempt in range(2):
+        dx = 0
+        for step in steps:
+            opened = dx  # depois de clicar em "Abrir" não volta para Public Rooms (fecharia a categoria abrindo)
+            name, dx = step if isinstance(step, tuple) else (step, 0)
+            pos = _seek(game, name, back=not opened)
+            for _ in range(4):  # com o jogo lento (1 QPS) a lista demora vários segundos a abrir depois do clique anterior
+                if pos:
+                    break
+                time.sleep(3)
+                pos = _seek(game, name, back=False)  # voltar fecharia a categoria que ainda está abrindo
+            if pos is None:
+                print(f"Navegador: não achei '{name}'")
                 break
-            time.sleep(3)
-            pos = _seek(game, name, back=False)  # voltar fecharia a categoria que ainda está abrindo
-        if pos is None:
-            print(f"Navegador: não achei '{name}'")
-            return False
-        # com lag a lista ainda rola depois dos cliques na seta: confere a posição de novo antes de clicar
-        # (clicar no lugar velho abria a categoria de baixo, "Corredores do Hotel")
-        time.sleep(1.5)
-        pos = find(_grab(game), name) or pos
-        game.click(pos[0] + dx, pos[1])
-        time.sleep(1.2)
+            # com lag a lista ainda rola depois dos cliques na seta: confere a posição de novo antes de clicar
+            # (clicar no lugar velho abria a categoria de baixo, "Corredores do Hotel")
+            # (as miniaturas do topo da lista carregam atrasadas e empurram as linhas): espera a posição parar
+            for _ in range(6):
+                time.sleep(1.5)
+                new = find(_grab(game), name)
+                if new == pos:
+                    break
+                pos = new or pos
+            game.click(pos[0] + dx, pos[1])
+            time.sleep(1.2)
+        else:
+            break
+        steps = ROUTES[room]
+    else:
+        return False
 
     ir = find(_grab(game), "ir")
     for _ in range(10):  # jogo lento: o "Ir" demora a aparecer depois do clique no quarto
